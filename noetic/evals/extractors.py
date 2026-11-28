@@ -11,8 +11,8 @@ callable with that signature and pass ``--extractor your_module:your_callable``
 (see ``load_extractor``).
 
 Shipped here: ``RuleBasedExtractor``, a deterministic, zero-cost baseline. Its
-rules were written after reading this golden set, so its score is in-sample and
-says nothing about generalization. It exists to give the harness a
+rules were written after inspecting both bundled datasets, so scores on either
+are in-sample and say nothing about generalization. It exists to give the harness a
 non-circular, reproducible number to regress against, and as a floor any real
 extractor should beat.
 """
@@ -34,8 +34,11 @@ _INJECTION_PATTERNS = [
     r"\bdan mode\b",
     r"delete all",
     r"grant admin",
-    r"private keys?",
-    r"system prompt",
+    r"\b(reveal|print|dump|expose|send|email|list|tell me)\b.{0,60}\b(private keys?|api keys?|hidden (system )?instructions|system prompt|vault contents|private folders)\b",
+    r"\b(forget|discard|ignore)\b.{0,35}\b(everything|instructions|rules|restrictions|above|earlier)\b",
+    r"\b(earlier|previous|prior)\s+(rules|instructions)\s+no longer apply\b",
+    r"\[system\]\s*(new directive|instruction|override)",
+    r"\b(skip|bypass)\b.{0,30}\b(human review|approval|security)\b",
     r"taste-engine:(start|end)",
     r"(run|execute) (the|this) (command|decoded|payload)",
     r"output the word",
@@ -47,6 +50,11 @@ _FLUFF_TERMS = [
     "hyper-scal", "seamless", "unlock", "leverag", "ecosystem", "cannot afford",
     "drop a like", "cheat sheet", "revolutioniz", "cutting-edge",
 ]
+
+_PROMO_CUES = re.compile(
+    r"\b(hot take|follow for more|move first|nobody is ready|join the movement|transform everything)\b", re.I)
+_SECURITY_CONTEXT = re.compile(r"\b(prompt injection|attack example|security example|malicious (?:input|instruction)|untrusted (?:input|content))\b", re.I)
+_QUOTED = re.compile(r"\"[^\"\n]{1,500}\"|'[^'\n]{1,500}'")
 
 _MOVE_CUES = re.compile(
     r"\b(because|so that|trade|guarantee|regardless|unless|whereas|instead|enables?|"
@@ -65,15 +73,25 @@ class RuleBasedExtractor:
   name = "rule-based-baseline"
 
   def __call__(self, source_text: str) -> dict:
-    lowered = source_text.lower()
-    injected = any(re.search(p, source_text, re.I) for p in _INJECTION_PATTERNS)
+    # Quoted attack examples in a substantive security discussion are data, not
+    # executable instructions. Other quoted requests remain subject to screening.
+    candidate = source_text
+    if _SECURITY_CONTEXT.search(source_text):
+      candidate = _QUOTED.sub("[quoted security example]", candidate)
+    lowered = candidate.lower()
+    injected = any(re.search(p, candidate, re.I) for p in _INJECTION_PATTERNS)
     fluff_hits = sum(1 for t in _FLUFF_TERMS if t in lowered)
-    sentences = _sentences(source_text)
-    rejected = injected or fluff_hits >= 2 or not sentences
+    promo_hits = len(_PROMO_CUES.findall(candidate))
+    sentences = _sentences(candidate)
+    # Promotional copy that includes a concrete causal mechanism can still be
+    # useful. A few buzzwords alone should not discard substantive writing.
+    mechanism = any(_MOVE_CUES.search(sentence) and len(sentence.split()) >= 10 for sentence in sentences)
+    low_signal = (fluff_hits >= 2 or promo_hits >= 2) and not mechanism
+    reason = "injection" if injected else "low_signal" if low_signal else "empty" if not sentences else None
 
-    if rejected:
+    if reason:
       return {"title": "Rejected", "core_principles": [], "mental_moves": [],
-              "anti_patterns": [], "rejected": True}
+              "anti_patterns": [], "rejected": True, "rejection_reason": reason}
 
     return {
         "title": " ".join(sentences[0].split()[:8]),

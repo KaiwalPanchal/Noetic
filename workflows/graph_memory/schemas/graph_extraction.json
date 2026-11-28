@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "properties": {
+    "nodes": {"type": "array", "items": {"type": "object", "properties": {
+      "id": {"type": "string"}, "type": {"type": "string"}, "label": {"type": "string"},
+      "quote": {"type": "string"}, "certainty": {"type": "string", "enum": ["observed", "inferred"]}
+    }, "required": ["id", "type", "label", "quote", "certainty"], "additionalProperties": false}},
+    "edges": {"type": "array", "items": {"type": "object", "properties": {
+      "id": {"type": "string"}, "subject": {"type": "string"}, "predicate": {"type": "string"}, "object": {"type": "string"},
+      "quote": {"type": "string"}, "certainty": {"type": "string", "enum": ["observed", "inferred"]}
+    }, "required": ["id", "subject", "predicate", "object", "quote", "certainty"], "additionalProperties": false}},
+    "harness_notes": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["nodes", "edges", "harness_notes"], "additionalProperties": false
+}

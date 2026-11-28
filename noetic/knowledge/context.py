@@ -27,7 +27,10 @@ def read_body(path: Path, limit: int) -> str:
 
 
 def is_private(cfg: Config, path: Path) -> bool:
-  rel = path.relative_to(cfg.vault).as_posix().lower()
+  try:
+    rel = path.resolve().relative_to(cfg.vault.resolve()).as_posix().lower()
+  except ValueError:
+    return True
   return any(rel.startswith(p.strip("/").lower() + "/") or rel == p.strip("/").lower() for p in cfg.private_paths)
 
 
@@ -42,11 +45,16 @@ def iter_notes(cfg: Config, *, skip_roots: tuple[Path, ...] = ()):
 
 
 def resolve_vault_path(cfg: Config, raw: str) -> Path | None:
+  from noetic.gates.policy_gate import SecurityViolation
+
   for candidate in (Path(raw), cfg.vault / raw, cfg.vault / f"{raw}.md"):
     if candidate.is_file():
-      return candidate.resolve()
-  hits = [p for p in cfg.vault.rglob(f"*{raw}*.md") if not any(s in p.parts for s in SKIP_DIRS)]
-  return hits[0].resolve() if len(hits) == 1 else None
+      resolved = candidate.resolve()
+      if is_private(cfg, resolved):
+        raise SecurityViolation("Path is private or outside the vault.")
+      return resolved
+  hits = [p.resolve() for p in iter_notes(cfg) if raw.lower() in p.stem.lower()]
+  return hits[0] if len(hits) == 1 else None
 
 
 def interests(cfg: Config) -> str:

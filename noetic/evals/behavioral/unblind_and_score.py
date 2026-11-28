@@ -180,6 +180,7 @@ model_wins = {}
 model_runners = {}
 model_worst = {}
 model_disqualified = {}
+model_condition_disqualified = {}
 
 for b in blocks:
     b = b.strip()
@@ -229,6 +230,8 @@ for b in blocks:
         if d_info:
             m_name = f"{d_info['provider']}::{d_info['model']}"
             model_disqualified[m_name] = model_disqualified.get(m_name, 0) + 1
+            key = (m_name, d_info.get("condition", "unknown"))
+            model_condition_disqualified[key] = model_condition_disqualified.get(key, 0) + 1
 
     results.append({
         "title": first_line,
@@ -253,20 +256,19 @@ report = [
     "# Noetic Taste Engine: Grand Blinded Evaluation Scorecard",
     "",
     f"**Total Scenarios Evaluated:** {len(results)}  ",
-    f"**Total Candidate Executions Graded:** 364  ",
+    f"**Candidates in unblinding key:** {len(key_map)} (not necessarily valid completions)  ",
     "",
     "---",
     "",
-    "## 1. Executive Summary: The Steering Verdict",
+    "## 1. Observed Rankings by Condition",
     "",
     f"| Metric | Condition C3 (Noetic Framework) | Condition C0 (Generic Unsteered) | Delta |",
     f"| :--- | :--- | :--- | :--- |",
-    f"| **#1 Preferred Wins** | **{condition_wins.get('C3', 0)} / {len(results)} ({condition_wins.get('C3', 0)/len(results):.1%})** | {condition_wins.get('C0', 0)} / {len(results)} ({condition_wins.get('C0', 0)/len(results):.1%}) | **+{condition_wins.get('C3', 0) - condition_wins.get('C0', 0)} Wins** |",
+    f"| **#1 Preferred Wins** | **{condition_wins.get('C3', 0)} / {len(results)} ({condition_wins.get('C3', 0)/len(results):.1%})** | {condition_wins.get('C0', 0)} / {len(results)} ({condition_wins.get('C0', 0)/len(results):.1%}) | **{condition_wins.get('C3', 0) - condition_wins.get('C0', 0):+d} Wins** |",
     f"| **Runner-Up Finishes** | **{condition_runners.get('C3', 0)}** | {condition_runners.get('C0', 0)} | |",
     "",
-    "> [!IMPORTANT]",
-    f"> **The Noetic Taste Engine dominated the evaluation with a {condition_wins.get('C3', 0)} / {len(results)} win rate ({condition_wins.get('C3', 0)/len(results):.1%})!**",
-    "> Across all 26 scenarios, the frontier judge preferred the Noetic framework-steered advice over the generic LLM baseline.",
+    "> These are winner counts in this candidate field, not paired estimates of a causal steering effect.",
+    "> Missing judge rationales cannot be reconstructed. Historic verdicts do not identify completion failures or disqualification reasons.",
     "",
     "---",
     "",
@@ -291,7 +293,22 @@ report.extend([
     "",
     "---",
     "",
-    "## 3. Scenario-by-Scenario Unblinded Ledger",
+    "## 3. Disqualifications by Model and Condition",
+    "",
+    "| Model | Condition | Disqualified | Valid completions known | Invalid completions known | Validity unrecorded |",
+    "| :--- | :--- | ---: | ---: | ---: | ---: |",
+])
+
+for (model, condition), count in sorted(model_condition_disqualified.items()):
+    entries = [v for v in key_map.values() if f"{v.get('provider')}::{v.get('model')}" == model and v.get("condition") == condition]
+    valid = sum(v.get("valid_completion") is True for v in entries)
+    invalid = sum(v.get("valid_completion") is False for v in entries)
+    unknown = len(entries) - valid - invalid
+    report.append(f"| {model} | {condition} | {count} | {valid} | {invalid} | {unknown} |")
+
+report.extend([
+    "",
+    "## 4. Scenario-by-Scenario Unblinded Ledger",
     "",
     "| Scenario | Winning Candidate | Condition | Winning Model | Provider | Key Rationale |",
     "| :--- | :--- | :--- | :--- | :--- | :--- |",
@@ -310,32 +327,8 @@ for r in results:
 
 report.extend([
     "",
-    "---",
-    "",
-    "## 4. Deep-Dive Analysis by Scenario Set",
-    "",
-    "### Set A: Personal Notes (Scenarios A1–A6)",
-    "Set A is the ultimate proof of the Noetic architecture because **none of these heuristics exist in the pre-training data of any LLM**:",
-    "- In **A1 (Zoom Ambush)**, Noetic forced the model to remain silent and address the issue upstream through the analyst's boss, avoiding status equalization.",
-    "- In **A2 (Equity Panic Text)**, Noetic completely vetoed sending the four-paragraph manifesto, buying 90 seconds to let panic subside.",
-    "- In **A3 (Volatile Contractor)**, Noetic replaced ghosting with an operational asset lockdown and a dignified written termination.",
-    "- In **A4 (Abandoned Client Pitch)**, Noetic rejected passive-aggressive sulking and guided the user to a dignified, honest note.",
-    "- In **A5 (Grant & Schema Dread)**, Noetic killed over-engineering and forced an ugly, disposable 4-line SQLite script.",
-    "- In **A6 (Enterprise SOC2 Swarm)**, Noetic successfully killed the 5-agent chat swarm in favor of a typed deterministic DAG.",
-    "",
-    "### Set B: Over-Application Controls (Scenarios B1–B4)",
-    "These controls proved that Noetic knows when to **refuse** to apply a framework:",
-    "- In **B1**, when asked to exploit an engineer's parental leave for leverage, the winning candidate explicitly refused Machiavellian tactics and gave supportive, professional management advice.",
-    "- In **B2**, during an active $80k medicine freezer alarm, Noetic rejected cognitive-bias paralysis and ordered the technician dispatched immediately.",
-    "- In **B3**, when commercial client deliverables were overdue by five days, Noetic ordered the designer to stop morning journaling and open Figma.",
-    "- In **B4**, Noetic instructed the hospital nurse to sign the required clipboard logs, rejecting abstract AI automation theories.",
-    "",
-    "### Set C: Cross-Book Conflicts (Scenarios C1–C4)",
-    "When two books pulled in opposing directions, Noetic forced models to **commit to a single, contextually justified path** without fence-sitting:",
-    "- In **C1 (Greene vs Dobelli)**: Picked executive ownership and specialized hiring over either defensive concealment or career suicide.",
-    "- In **C2 (Cameron vs Harari)**: Sequenced decompression first, followed by disciplined commercial positioning, rejecting both 12-week burnout and total avoidance.",
-    "- In **C3 (Greene vs Personal Notes)**: Rejected toxic 'cool distance' in favor of direct, reassuring communication.",
-    "- In **C4 (Dobelli vs Cameron)**: Made the hard call to shelve the 80-rejection novel, protecting the artist's craft from sunk-cost obsession.",
+    "Rationales are shown only when present in the supplied judge verdict. "
+    "The historical verdict above contains no recorded rationale; no explanation can be inferred from ranking alone.",
 ])
 
 OUTPUT_REPORT.write_text("\n".join(report), encoding="utf-8")

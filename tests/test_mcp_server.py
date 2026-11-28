@@ -9,7 +9,7 @@ from noetic.mcp.server import create_mcp_server
 def test_mcp_server_initialization():
   server = create_mcp_server()
   assert server.name == "Noetic"
-  assert server.version == "0.2.0"
+  assert server.version == "0.3.0"
   assert "autonomous agent harness" in server.description.lower()
 
 

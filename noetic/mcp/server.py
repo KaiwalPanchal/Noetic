@@ -24,7 +24,7 @@ def create_mcp_server(vault_override: Path | None = None) -> MCPServer:
   """Instantiates and configures the Noetic MCP Server."""
   server = MCPServer(
       name="Noetic",
-      version="0.2.0",
+      version="0.3.0",
       description="Autonomous agent harness and taste engine for personal knowledge vaults",
   )
 
@@ -126,7 +126,11 @@ def create_mcp_server(vault_override: Path | None = None) -> MCPServer:
     cfg = _get_cfg()
     if not cfg:
       return "Vault configuration not loaded."
-    fw_path = cfg.frameworks / f"{slug}.md"
+    from noetic.knowledge.stack import resolve_framework_path
+    try:
+      fw_path = resolve_framework_path(cfg.frameworks, slug)
+    except ValueError as exc:
+      return f"Error: {exc}"
     from noetic.knowledge.stack import check_framework_trust
     require_app = cfg.mcp_serve_policy.get("require_approved", True) if hasattr(cfg, "mcp_serve_policy") else True
     verify_h = cfg.mcp_serve_policy.get("verify_hash", True) if hasattr(cfg, "mcp_serve_policy") else True
@@ -283,7 +287,11 @@ def create_mcp_server(vault_override: Path | None = None) -> MCPServer:
     cfg = _get_cfg()
     if not cfg:
       return {"ok": False, "error": "Vault configuration not loaded."}
-    fw_path = cfg.frameworks / f"{slug}.md"
+    from noetic.knowledge.stack import resolve_framework_path
+    try:
+      fw_path = resolve_framework_path(cfg.frameworks, slug)
+    except ValueError as exc:
+      return {"ok": False, "error": str(exc)}
     if not fw_path.exists():
       return {"ok": False, "error": f"Framework '{slug}' not found."}
     from noetic.knowledge.stack import check_framework_trust, parse_framework_note

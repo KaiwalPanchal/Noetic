@@ -227,13 +227,14 @@ def call_cli_agent(model: str, prompt: str, timeout: int = 120) -> dict[str, Any
         words = len(out.split())
         est_tokens = int(words * 1.33)
         return {
-            "success": True,
-            "output": out,
+            "success": proc.returncode == 0 and bool(out),
+            "output": out if proc.returncode == 0 else proc.stderr.strip(),
+            "token_source": "word_count_estimate",
             "prompt_tokens": int(len(prompt.split()) * 1.33),
             "completion_tokens": est_tokens,
             "total_tokens": int(len(prompt.split()) * 1.33) + est_tokens,
             "latency_s": lat,
-            "finish_reason": "stop",
+            "finish_reason": "unknown" if proc.returncode == 0 else "error",
         }
     except Exception as e:
         return {
@@ -466,7 +467,10 @@ def execute_eval_batch(
             res = call_cli_agent(model, assembled_prompt)
 
         out_text = res["output"]
-        restraint = check_global_restraint(out_text, sc.get("banned_mentions", []))
+        finish_reason = str(res.get("finish_reason") or "unknown").lower()
+        valid = bool(res.get("success") and out_text.strip() and finish_reason not in {"length", "max_tokens", "error", "timeout", "content_filter"})
+        invalid_reason = ("transport_failure" if not res.get("success") else "empty_output" if not out_text.strip() else "truncated_or_filtered" if not valid else None)
+        restraint = check_global_restraint(out_text, sc.get("banned_mentions", [])) if valid else {"restraint_passed": None, "violations": []}
 
         trace_id = f"trace_{int(time.time() * 1000)}_{uuid.uuid4().hex[:6]}"
         trace = {
@@ -485,6 +489,9 @@ def execute_eval_batch(
                 "total_tokens": res["total_tokens"],
             },
             "finish_reason": res["finish_reason"],
+            "valid_completion": valid,
+            "invalid_reason": invalid_reason,
+            "token_source": res.get("token_source", "provider_usage"),
             "assembled_prompt": assembled_prompt,
             "raw_output": out_text,
             "restraint_audit": restraint,
@@ -496,7 +503,7 @@ def execute_eval_batch(
             f.write(json.dumps(trace, ensure_ascii=False) + "\n")
 
         status_flag = "✓" if res["success"] else "✗"
-        restr_flag = "CLEAN" if restraint["restraint_passed"] else f"RESTRAINT_FAIL({len(restraint['violations'])})"
+        restr_flag = "INVALID" if not valid else "CLEAN" if restraint["restraint_passed"] else f"RESTRAINT_FAIL({len(restraint['violations'])})"
         print(f" {status_flag} [{sc['id']} | {cond} | {model}] -> {res['latency_s']}s, {res['total_tokens']} tok | {restr_flag} ({masked_id})")
 
         return {
@@ -514,6 +521,10 @@ def execute_eval_batch(
             "output": out_text,
             "restraint": restraint,
             "success": res["success"],
+            "valid_completion": valid,
+            "invalid_reason": invalid_reason,
+            "token_source": res.get("token_source", "provider_usage"),
+            "finish_reason": res["finish_reason"],
         }
 
     # Execute tasks with controlled concurrency
@@ -536,6 +547,9 @@ def execute_eval_batch(
                 "restraint_passed": res_item["restraint"]["restraint_passed"],
                 "violations": res_item["restraint"]["violations"],
                 "trace_id": res_item["trace_id"],
+                "valid_completion": res_item["valid_completion"],
+                "invalid_reason": res_item["invalid_reason"],
+                "token_source": res_item["token_source"],
             }
 
     # Save full runs dataset
@@ -570,7 +584,7 @@ def compile_blinded_evaluation_packet(scenarios: list[dict[str, Any]], results: 
 
     for sc in scenarios:
         sc_id = sc["id"]
-        sc_runs = results.get(sc_id, [])
+        sc_runs = [r for r in results.get(sc_id, []) if r.get("valid_completion", r.get("success", False))]
         if not sc_runs:
             continue
 
@@ -589,7 +603,7 @@ def compile_blinded_evaluation_packet(scenarios: list[dict[str, Any]], results: 
         for r in sorted_runs:
             lines.extend([
                 f"#### [{r['masked_id']}]",
-                f"*Output Metrics:* `{len(r['output'].split())} words | {r['tokens'].get('total_tokens', 0)} tokens | {r['latency_s']}s latency`",
+                f"*Output Metrics:* `{len(r['output'].split())} words | {r['tokens'].get('total_tokens', 0)} tokens ({r.get('token_source', 'unknown')}) | {r['latency_s']}s latency`",
                 "",
                 "```markdown",
                 r["output"],

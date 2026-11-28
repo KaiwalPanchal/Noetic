@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "noetic-cli"
-version = "0.2.0"
+version = "0.3.0"
 description = "Harness, MCP native protocol server, and taste engine for personal knowledge vaults"
 readme = "README.md"
 authors = [{ name = "Kaiwal Panchal" }]

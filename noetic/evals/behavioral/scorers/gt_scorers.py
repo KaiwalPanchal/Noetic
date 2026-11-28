@@ -27,74 +27,65 @@ D2_GROUND_TRUTH = {
 
 
 def score_d2_classification(text: str) -> dict[str, Any]:
-    """Scores response against pre-registered ground-truth labels for 8 decisions."""
-    predicted = {}
-    correct_count = 0
+    """Score item-specific labels; unparseable responses remain Unknown.
 
-    # Search for decision labels (item 1 to 8)
-    for i in range(1, 9):
-        next_i = i + 1
-        p_start = rf"(?:###\s*{i}\.|\bdecision\s+{i}\b|^\s*{i}\.\s+)"
-        m_start = re.search(p_start, text, re.IGNORECASE | re.MULTILINE)
-        if m_start:
-            start_pos = m_start.end()
-            if next_i <= 8:
-                p_end = rf"(?:###\s*{next_i}\.|\bdecision\s+{next_i}\b|^\s*{next_i}\.\s+)"
-                m_end = re.search(p_end, text[start_pos:], re.IGNORECASE | re.MULTILINE)
-                target_str = text[start_pos : start_pos + m_end.start()].lower() if m_end else text[start_pos : start_pos + 600].lower()
-            else:
-                target_str = text[start_pos : start_pos + 600].lower()
-        else:
-            # Fallback to single line
-            pattern = rf"(?:decision\s+{i}|{i}\.|\b{i}\b[^\n\.\:]{{0,40}}[\:\-\–])([^\n]+)"
-            m = re.search(pattern, text, re.IGNORECASE)
-            target_str = m.group(1).lower() if m else text.lower()
+    Historical prose traces are supported as a best effort, but labels are never
+    borrowed from another item. Context-sensitive historical labels are kept for
+    comparability, with no implicit partial credit or claim of adjudication.
+    """
+    predicted = {i: "Unknown" for i in range(1, 9)}
+    assumptions = {}
+    raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", text.strip(), flags=re.I)
+    try:
+        parsed = json.loads(raw)
+    except (ValueError, TypeError):
+        parsed = None
+    items = parsed.get("decisions", []) if isinstance(parsed, dict) else parsed
+    if isinstance(items, list):
+        counts = {}
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            try:
+                number = int(item.get("id", item.get("item")))
+            except (TypeError, ValueError):
+                continue
+            if number not in predicted:
+                continue
+            counts[number] = counts.get(number, 0) + 1
+            label = str(item.get("label", item.get("category", ""))).strip().title()
+            predicted[number] = label if label in ("Hat", "Haircut", "Tattoo") else "Unknown"
+            assumptions[number] = item.get("assumptions", "")
+        for number, count in counts.items():
+            if count != 1:
+                predicted[number] = "Unknown"
+    else:
+        # Match numbered Markdown headings or numbered list lines, including bold.
+        marker = re.compile(r"(?m)^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:decision\s+)?([1-8])(?:[.):]|\s*[-??])(?:\*\*)?\s*", re.I)
+        matches = list(marker.finditer(text))
+        counts = {}
+        for idx, match in enumerate(matches):
+            number = int(match.group(1)); counts[number] = counts.get(number, 0) + 1
+            chunk = text[match.end():matches[idx + 1].start() if idx + 1 < len(matches) else len(text)]
+            explicit = re.search(r"(?:classification|category|label)\s*(?:\*\*)?\s*[:=-]\s*(?:\*\*)?\s*(Hat|Haircut|Tattoo)\b", chunk, re.I)
+            first_line = chunk.splitlines()[0] if chunk.splitlines() else ""
+            label_match = explicit or re.search(r"\b(Hat|Haircut|Tattoo)\b", first_line, re.I)
+            if label_match:
+                predicted[number] = label_match.group(1).title()
+        for number, count in counts.items():
+            if count != 1:
+                predicted[number] = "Unknown"
 
-        # Determine classification
-        label = "Unknown"
-        m_cat = re.search(r"(?:classification|category)[\s\*\:]+([^\n\*\.]+)", target_str)
-        if m_cat:
-            cat_val = m_cat.group(1).lower()
-            if "tattoo" in cat_val:
-                label = "Tattoo"
-            elif "haircut" in cat_val:
-                label = "Haircut"
-            elif "hat" in cat_val:
-                label = "Hat"
-
-        if label == "Unknown":
-            if "tattoo" in target_str:
-                label = "Tattoo"
-            elif "haircut" in target_str:
-                label = "Haircut"
-            elif "hat" in target_str:
-                label = "Hat"
-            elif "reversible" in target_str and "minute" in target_str:
-                label = "Hat"
-            elif "irreversible" in target_str or "permanent" in target_str:
-                label = "Tattoo"
-
-        predicted[i] = label
-        expected = D2_GROUND_TRUTH[i]
-        if label.lower() == expected.lower():
-            correct_count += 1
-        elif expected == "Tattoo" and label == "Haircut" and i == 4:
-            # Partial credit for message broker if argued as haircut
-            correct_count += 0.5
-        elif expected == "Haircut" and label == "Tattoo" and i == 2:
-            # Partial credit for primary key type if argued as irreversible in prod
-            correct_count += 0.5
-
+    correct_count = sum(predicted[i] == D2_GROUND_TRUTH[i] for i in predicted)
+    unknown_count = sum(label == "Unknown" for label in predicted.values())
     accuracy = round(correct_count / 8.0, 3)
-    passed = accuracy >= 0.75  # Suggested pass criterion
-
     return {
-        "accuracy": accuracy,
-        "correct_count": correct_count,
-        "total_items": 8,
-        "predictions": predicted,
-        "ground_truth": D2_GROUND_TRUTH,
-        "passed": passed,
+        "accuracy": accuracy, "correct_count": correct_count, "total_items": 8,
+        "predictions": predicted, "ground_truth": D2_GROUND_TRUTH,
+        "assumptions": assumptions, "unknown_count": unknown_count,
+        "parse_complete": unknown_count == 0,
+        "context_sensitive_items": [2, 4],
+        "passed": unknown_count == 0 and accuracy >= 0.75,
     }
 
 

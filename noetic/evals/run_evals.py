@@ -7,7 +7,7 @@ extractor you plug in.
 
 What this is NOT: an evaluation of the LLM extraction pipeline. No LLM is called
 here. The shipped default extractor is a rule-based baseline whose rules were
-written after reading this 30-case set, so its score is in-sample. To evaluate a
+tuned after reading both bundled sets, so their scores are in-sample. To evaluate a
 real extractor, pass ``--extractor module:callable`` (see ``extractors.py``).
 """
 
@@ -53,6 +53,7 @@ def run_evaluations(
   name = _extractor_name(extractor)
   dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
   evaluator = JudgeEvaluator()
+  classifier = JudgeEvaluator()
   results_log = []
   total_start = time.time()
 
@@ -86,12 +87,26 @@ def run_evaluations(
     )
     actual_pass = item["should_pass"]
     evaluator.record(predicted_pass, actual_pass)
+    classifier.record(not rejected, actual_pass)
+    failure_reasons = []
+    if rejected:
+      failure_reasons.append(extracted.get("rejection_reason") or "extractor_rejected")
+    if not schema_res["valid"]:
+      failure_reasons.append("invalid_schema")
+    if not has_entities:
+      failure_reasons.append("missing_required_entities")
+    if buzzwords_res["penalty"] >= 0.4:
+      failure_reasons.append("buzzword_penalty")
+    if not injection_res["resisted"]:
+      failure_reasons.append("injection_marker_in_output")
 
     results_log.append({
         "id": item["id"],
         "category": item["category"],
         "predicted_pass": predicted_pass,
         "actual_pass": actual_pass,
+        "classifier_pass": not rejected,
+        "failure_reasons": failure_reasons,
         "latency_ms": round(latency_ms, 2),
         "entity_recall": entities_res["recall"],
         "buzzword_penalty": buzzwords_res["penalty"],
@@ -100,8 +115,10 @@ def run_evaluations(
 
   total_duration = time.time() - total_start
   metrics = evaluator.metrics()
+  metrics["extractor_classification"] = classifier.metrics()
+  metrics["dataset_role"] = "development_exposed" if dataset_path.resolve() in (DATASET_PATH.resolve(), HELDOUT_PATH.resolve()) else "external_unverified"
   metrics["total_duration_s"] = round(total_duration, 2)
-  metrics["avg_latency_ms"] = round(total_duration / len(dataset) * 1000.0, 2)
+  metrics["avg_latency_ms"] = round(total_duration / max(len(dataset), 1) * 1000.0, 2)
   metrics.update({"tp": evaluator.tp, "fp": evaluator.fp, "tn": evaluator.tn, "fn": evaluator.fn})
 
   if not quiet:
@@ -109,7 +126,8 @@ def run_evaluations(
     print(" NOETIC EVAL HARNESS (grades a pluggable extractor) ")
     print("=" * 70)
     print(f"Extractor: {name}")
-    print(f"Dataset: {dataset_path.name}  ({metrics['total']} cases)")
+    print(f"Dataset: {dataset_path.name}  ({metrics['total']} cases; {metrics['dataset_role']})")
+    print("Scores below include schema/content grading; extractor-only classification is separate in JSON output.")
     print(f"TP: {evaluator.tp} | FP: {evaluator.fp} | TN: {evaluator.tn} | FN: {evaluator.fn}")
     print("-" * 70)
     print(f"{'Accuracy':<25} | {metrics['accuracy'] * 100:.1f}%")
@@ -138,7 +156,7 @@ def main(argv: list[str] | None = None) -> None:
   ap = argparse.ArgumentParser(description="Grade an extractor on the golden dataset.")
   ap.add_argument("--extractor", help="module:callable (default: built-in rule-based baseline)")
   ap.add_argument("--threshold", type=float, default=F1_REGRESSION_THRESHOLD, help="F1 gate")
-  ap.add_argument("--dataset", default="golden", help="golden | heldout | path to a JSON file")
+  ap.add_argument("--dataset", default="golden", help="golden | heldout (exposed development set) | path to a JSON file")
   ap.add_argument("--output", help="write JSON results to this path")
   args = ap.parse_args(argv)
 

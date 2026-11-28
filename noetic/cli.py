@@ -145,7 +145,7 @@ def run(ctx: typer.Context):
 def eval(
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Suppress detailed output"),
     extractor: str = typer.Option(None, "--extractor", "-e", help="module:callable to grade (default: rule-based baseline)"),
-    dataset: str = typer.Option("golden", "--dataset", "-d", help="golden | heldout | path to a JSON file"),
+    dataset: str = typer.Option("golden", "--dataset", "-d", help="golden | heldout (exposed development set) | path to a JSON file"),
     output: str = typer.Option(None, "--output", "-o", help="Write JSON results to this path"),
     threshold: float = typer.Option(None, "--threshold", help="F1 gate (default: built-in floor)"),
 ):

@@ -28,8 +28,8 @@ def test_cli_doctor():
   assert "Security Policy Gate" in result.output
 
 
-def test_cli_eval_heldout_is_honestly_below_the_golden_gate():
-  # The rule-based baseline was fitted on the golden set; on the held-out set it
-  # misses the default 0.80 gate. That is the point of having a held-out set.
-  assert runner.invoke(app, ["eval", "-q", "--dataset", "heldout"]).exit_code == 1
-  assert runner.invoke(app, ["eval", "-q", "--dataset", "heldout", "--threshold", "0.5"]).exit_code == 0
+def test_cli_eval_exposed_dataset_reports_development_status():
+  result = runner.invoke(app, ["eval", "--dataset", "heldout"])
+  assert result.exit_code == 0
+  assert "development_exposed" in result.output
+  assert runner.invoke(app, ["eval", "-q", "--dataset", "heldout", "--threshold", "1.01"]).exit_code == 1

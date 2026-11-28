@@ -87,7 +87,7 @@ def _fake_agent(monkeypatch, repo: Path, edits: list[str]):
 
   def fake(agent, prompt, schema, **kw):
     calls.append(prompt)
-    (repo / "a.txt").write_text(edits[min(len(calls), len(edits)) - 1], encoding="utf-8")
+    (Path(kw["cwd"]) / "a.txt").write_text(edits[min(len(calls), len(edits)) - 1], encoding="utf-8")
     return AgentResult(agent, True, data={"summary": "s", "files_changed": ["a.txt"], "done": True, "harness_notes": []})
   monkeypatch.setattr(steps_mod, "run_agent", fake)
   return calls
@@ -99,7 +99,11 @@ def test_delegate_loops_on_failing_tests_then_passes(fvault, repo, monkeypatch):
   run = Run(fvault, "delegate", {"project": "Proj", "task": "fix a"})
   out = delegate(run, {"project": "Proj", "task": "fix a", "test": test, "max_iterations": 3, "agent": "claude"})
   assert len(calls) == 2 and "FAILED" in calls[1]
-  assert git(repo, "branch", "--show-current").startswith("noetic/proj-fix-a")
+  assert not git(repo, "branch", "--show-current").startswith("noetic/")
+  worktree = fvault.state_dir / "worktrees" / run.id
+  assert git(worktree, "branch", "--show-current").startswith("noetic/proj-fix-a")
+  assert (repo / "a.txt").read_text(encoding="utf-8") == "one\n"
+  assert (worktree / "a.txt").read_text(encoding="utf-8") == "good\n"
   assert git(repo, "log", "--oneline").count("\n") == 0  # nothing committed
   log = (fvault.vault / "OverMind" / "wiki" / "log").glob("*.md")
   assert "complete" in next(log).read_text(encoding="utf-8") and out

@@ -29,6 +29,20 @@ def new_work_branch(repo: Path, name: str) -> str:
   return name
 
 
+
+def new_worktree(repo: Path, destination: Path, name: str) -> str:
+  """Create an isolated worktree and branch from the target repository's HEAD."""
+  if not (repo / ".git").exists():
+    raise GitError("NOT_A_GIT_REPO", f"{repo}: run `git init` there first")
+  if git(repo, "status", "--porcelain"):
+    raise GitError("DIRTY_WORKTREE", "commit or stash the target repo's changes first")
+  if destination.exists():
+    raise GitError("WORKTREE_EXISTS", f"{destination} already exists")
+  destination.parent.mkdir(parents=True, exist_ok=True)
+  git(repo, "worktree", "add", "-b", name, str(destination), "HEAD")
+  return name
+
+
 def head(repo: Path) -> str:
   return git(repo, "rev-parse", "HEAD")
 

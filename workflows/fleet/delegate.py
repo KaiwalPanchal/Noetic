@@ -10,7 +10,7 @@ from datetime import date
 from pathlib import Path
 import subprocess
 
-from noetic.gates.git import GitError, changed_files, current_branch, head, new_work_branch
+from noetic.gates.git import GitError, changed_files, current_branch, head, new_worktree
 from noetic.knowledge import registry, repos
 from noetic.knowledge.config import slugify
 from noetic.orchestration.loop import Verdict, run_loop
@@ -65,6 +65,7 @@ def delegate(run, a) -> list[str]:
   proj = run.step("resolve", lambda: find_project(cfg, a["project"]))
   repo = repos.resolve_repo(cfg, proj["repo"])
   test_cmd = a.get("test") or ""
+  worktree = cfg.state_dir / "worktrees" / run.id
 
   if a.get("max_iterations") is not None:
     limit = max(1, int(a["max_iterations"]))
@@ -79,30 +80,30 @@ def delegate(run, a) -> list[str]:
 
   def prepare():
     try:
-      branch = new_work_branch(repo, f"noetic/{slugify(proj['name'])[:24]}-{slugify(a['task'])[:24]}-{run.id[-4:]}")
-      return {"branch": branch, "head": head(repo)}
+      branch = new_worktree(repo, worktree, f"noetic/{slugify(proj['name'])[:24]}-{slugify(a['task'])[:24]}-{run.id[-4:]}")
+      return {"branch": branch, "head": head(worktree)}
     except GitError as exc:
       raise PipelineError(exc.code, exc.detail) from exc
   base = run.step("prepare-repo", prepare)
 
   def enforce_contract(d: dict) -> list[str]:
-    if current_branch(repo) != base["branch"]:
-      raise PipelineError("CONTRACT_VIOLATION", f"agent switched branch to '{current_branch(repo)}' (expected {base['branch']})")
-    if head(repo) != base["head"]:
+    if current_branch(worktree) != base["branch"]:
+      raise PipelineError("CONTRACT_VIOLATION", f"agent switched branch to '{current_branch(worktree)}' (expected {base['branch']})")
+    if head(worktree) != base["head"]:
       raise PipelineError("CONTRACT_VIOLATION", "agent committed; HEAD moved. Inspect the repo before continuing")
-    d["files_changed"] = sorted(changed_files(repo))
+    d["files_changed"] = sorted(changed_files(worktree))
     return []
 
   def act(i: int, feedback: str) -> dict:
     prompt = prompts.render_raw("delegate", {"task": a["task"], "feedback": feedback})
     return agent_step(
-        run, f"delegate-act-{i}", "delegate", prompt, "delegate_report", agent=a.get("agent"), write=True, cwd=repo,
+        run, f"delegate-act-{i}", "delegate", prompt, "delegate_report", agent=a.get("agent"), write=True, cwd=worktree,
         timeout=3600, extra_check=enforce_contract)
 
   def evaluate(i: int, report: dict) -> Verdict:
     if not test_cmd:
       return Verdict(ok=True)
-    tests = run_tests(test_cmd, repo)
+    tests = run_tests(test_cmd, worktree)
     if tests["passed"]:
       return Verdict(ok=True)
     fb = f"The test command `{test_cmd}` FAILED after your last attempt. Fix the cause. Output (tail):\n{tests['output']}"
@@ -114,6 +115,6 @@ def delegate(run, a) -> list[str]:
   suffix = "" if not test_cmd else (" (tests pass)" if loop_res.verdict.ok else " (tests FAILING)")
   entry = f"delegate {proj['name']}: {a['task'][:80]} -> {'complete' if ok else 'needs review'} on `{base['branch']}`{suffix}"
   logged = append_log(cfg, entry)
-  print(f"\n{entry}\n  repo: {repo}  (changes are uncommitted; review the diff)")
-  return ([logged] if logged else []) + [f"{repo} @ {base['branch']} (uncommitted)"]
+  print(f"\n{entry}\n  worktree: {worktree}  (changes are uncommitted; review the diff)")
+  return ([logged] if logged else []) + [f"{worktree} @ {base['branch']} (uncommitted)"]
 

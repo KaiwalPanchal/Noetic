@@ -50,6 +50,16 @@ DIRECTIONAL_ANTONYMS = [
 ]
 
 
+def resolve_framework_path(root: Path, slug: str) -> Path:
+  """Resolve a single framework slug without escaping its directory."""
+  if not slug or slug in (".", "..") or "/" in slug or "\\" in slug:
+    raise ValueError("Invalid framework slug")
+  path = (root / f"{slug}.md").resolve()
+  if path.parent != root.resolve():
+    raise ValueError("Invalid framework slug")
+  return path
+
+
 def check_framework_trust(
     path: Path,
     include_unapproved: bool = False,
@@ -339,6 +349,82 @@ def calculate_token_footprint(heuristics: list[dict[str, Any]], primitives: list
   return max(20, total_chars // 4)
 
 
+
+def render_compact_charter_prompt(
+    charter: dict[str, Any],
+    task: str,
+    *,
+    max_prompt_bytes: int = 12000,
+    safety_constraints: tuple[str, ...] = (),
+) -> dict[str, Any]:
+  """Render a whole, byte-budgeted prompt without truncating mandatory content.
+
+  This is an experimental rendering, not a replacement for the full charter or
+  a model token counter. The complete task, supplied safety constraints, all tier
+  1 heuristics, and every unresolved tension are mandatory. Remaining heuristic
+  selection uses lexical overlap with the task; it is not semantic relevance.
+  The byte cap includes task, instructions and JSON serialization. If mandatory
+  content does not fit, fail rather than silently dropping it.
+  """
+  if not isinstance(task, str) or not task.strip():
+    raise ValueError("A non-empty task is required")
+  if not isinstance(max_prompt_bytes, int) or max_prompt_bytes <= 0:
+    raise ValueError("max_prompt_bytes must be a positive integer")
+  if not all(isinstance(rule, str) and rule.strip() for rule in safety_constraints):
+    raise ValueError("Safety constraints must be non-empty strings")
+  if charter.get("token_budget_metadata", {}).get("trimmed_count", 0):
+    raise ValueError("Cannot render a previously trimmed charter safely")
+  heuristics = charter.get("harmonized_heuristics", [])
+  tensions = charter.get("unresolved_tensions", [])
+  if not isinstance(heuristics, list) or not isinstance(tensions, list):
+    raise ValueError("Invalid charter: heuristics and tensions must be lists")
+  if any(not isinstance(h, dict) or not isinstance(h.get("tier"), int) or
+         h["tier"] not in (1, 2, 3, 4) for h in heuristics):
+    raise ValueError("Invalid charter heuristic tier")
+  if any(not isinstance(t, dict) for t in tensions):
+    raise ValueError("Invalid charter tension")
+
+  task_terms = set(re.findall(r"[a-z0-9]{3,}", task.lower())) - CONFLICT_STOPWORDS
+  def relevance(heuristic: dict[str, Any]) -> int:
+    searchable = " ".join(str(heuristic.get(k, "")) for k in
+                          ("context", "prioritize", "over", "operational_rule", "domain_tags"))
+    return len(task_terms & set(re.findall(r"[a-z0-9]{3,}", searchable.lower())))
+
+  required = [h for h in heuristics if h["tier"] == 1]
+  optional = [(index, h) for index, h in enumerate(heuristics) if h["tier"] != 1]
+  optional.sort(key=lambda item: (item[1]["tier"], -relevance(item[1]), item[0]))
+  content = {
+      "task": task,
+      "safety_constraints": list(safety_constraints),
+      "unresolved_tensions": tensions,
+      "heuristics": list(required),
+  }
+  prefix = ("Use the following framework guidance only where relevant to the task. "
+            "Do not silently resolve unresolved tensions; identify them for human decision.\n")
+  def serialize() -> str:
+    return prefix + json.dumps(content, ensure_ascii=False, separators=(",", ":"))
+
+  prompt = serialize()
+  if len(prompt.encode("utf-8")) > max_prompt_bytes:
+    raise ValueError("Prompt budget too small for task, safety constraints, tier 1 heuristics, and unresolved tensions")
+  included_optional = 0
+  for _, heuristic in optional:
+    content["heuristics"].append(heuristic)
+    candidate = serialize()
+    if len(candidate.encode("utf-8")) <= max_prompt_bytes:
+      prompt = candidate
+      included_optional += 1
+    else:
+      content["heuristics"].pop()
+  return {
+      "prompt": prompt,
+      "prompt_bytes": len(prompt.encode("utf-8")),
+      "heuristics_included": len(required) + included_optional,
+      "heuristics_omitted": len(optional) - included_optional,
+      "relevance_method": "lexical_overlap",
+  }
+
+
 def stack_frameworks_logic(
     cfg: Config,
     slugs: list[str],
@@ -358,7 +444,10 @@ def stack_frameworks_logic(
 
   parsed_fws: list[dict[str, Any]] = []
   for slug in slugs:
-    fw_path = cfg.frameworks / f"{slug}.md"
+    try:
+      fw_path = resolve_framework_path(cfg.frameworks, slug)
+    except ValueError as exc:
+      return {"ok": False, "error": str(exc)}
     ok, err = check_framework_trust(fw_path, include_unapproved=effective_unapproved, verify_hash=verify_hash)
     if not ok:
       return {"ok": False, "error": err}

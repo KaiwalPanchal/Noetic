@@ -265,3 +265,5 @@ Reading the priority: 1 = blocks the public release, 2 = correctness or trust, 3
 ```
 
 Not verified (say so, don't assume): real agent CLIs end to end on Linux/macOS, a live Liminal backend, PyPI install, GitHub Actions.
+
+Local graph memory (experimental): `noetic graph-ingest`, `noetic graph-search`, `noetic graph-neighbors`, `noetic graph-related`, `noetic graph-forget`. See [graph-memory-design.md](graph-memory-design.md) for evidence and privacy limits.

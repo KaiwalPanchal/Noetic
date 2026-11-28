@@ -8,7 +8,7 @@
 
 **Turn what you read into how you work.**
 
-**In plain words:** You give it a book, a website, or a research paper. It extracts *how that author thinks* and stores it as a reusable, executable framework. Later, you ask it to apply that framework to produce a site-replication build brief for your coding agent ("build it like that site, but mine"), or think through a complex architectural decision. It lives inside your notes app, never posts anything automatically, and keeps your data strictly on your local machine.
+**In plain words:** You give it a book, a website, or a research paper. It extracts *how that author thinks* and stores it as a reusable, executable framework. Later, you ask it to apply that framework to produce a site-replication build brief for your coding agent ("build it like that site, but mine"), or think through a complex architectural decision. It lives inside your notes app, never posts anything automatically, and stores its vault data locally. Agent workflows may send selected content to the configured model provider; the optional Liminal integration sends eligible notes to its configured endpoint. Review your agent and endpoint settings before use.
 
 An open-source agent harness and taste engine for your second brain (Obsidian or any markdown vault).
 
@@ -39,32 +39,7 @@ noetic doctor    # check agent CLIs, MCP server construction, policy gate
 noetic eval      # run the eval harness (see "Eval Harness" below for what it does and does not measure)
 ```
 
-Output captured from a real run (Windows, Python 3.14; the agent table in `doctor` depends on which CLIs you have installed):
-
-```text
-$ pytest -q
-443 passed in 34.9s
-
-$ noetic doctor        # excerpt
-[OK] Vault located at: /path/to/vault (Owner: user)
-[OK] Model Context Protocol (MCP) Server: Ready (Noetic v0.2.0)
-[OK] Security Policy Gate: Active (AST validation operational)
-
-$ noetic eval
-Extractor: rule-based-baseline
-Dataset: golden_dataset.json  (30 cases)
-TP: 23 | FP: 0 | TN: 7 | FN: 0
-F1 Score                  | 1.000
-GATE PASSED: F1 1.000 >= 0.8
-
-$ noetic eval --dataset heldout
-Dataset: heldout_dataset.json  (12 cases)
-TP: 6 | FP: 4 | TN: 2 | FN: 0
-F1 Score                  | 0.750
-GATE FAILED: F1 0.750 < 0.8
-```
-
-The second result is expected and is the point: the baseline's rules were written while looking at the 30-case golden set (in-sample), and it drops to F1 0.750 on 12 cases written afterwards.
+Run `noetic eval` for the golden development set or `noetic eval --dataset heldout` for the formerly held-out set. Both datasets have now been used to tune the rule-based baseline. Neither is an independent test of its current performance. Use a separately collected, untouched dataset for that purpose.
 
 ## Demos
 
@@ -74,7 +49,7 @@ Terminal recordings of the real CLI (each command is executed and its captured o
 
 ![tests and doctor](demo/01-tests-and-doctor.gif)
 
-**Eval harness**: in-sample vs held-out. The baseline passes the 30 cases it was tuned on and fails the gate on 12 unseen ones, on purpose ([mp4](demo/02-eval-harness.mp4))
+**Eval harness (historical recording)**: the earlier baseline on the golden and formerly held-out sets. The 12 examples have since been used for development ([mp4](demo/02-eval-harness.mp4))
 
 ![eval harness](demo/02-eval-harness.gif)
 
@@ -311,6 +286,22 @@ noetic taste check <file.md>    # test content against taste rules
 
 ---
 
+## Local graph memory (experimental)
+
+The local graph workflow extracts named entities, actions, goals, methods and relationships from one selected Markdown note. It stores source quotations and marks claims as observed or inferred. The graph is a derived index; your notes remain the source of truth.
+
+```bash
+noetic graph-ingest "inbox/example.md" --vault /path/to/vault
+noetic graph-search "Asha" --vault /path/to/vault
+noetic graph-neighbors "<node-id>" --vault /path/to/vault
+noetic graph-related "<node-id>" --vault /path/to/vault
+noetic graph-forget "inbox/example.md" --vault /path/to/vault
+```
+
+Ingestion sends the selected note to the configured agent provider. Private and outside-vault notes are rejected. Graph search currently matches node labels, and related nodes are suggestions based on matching labels and types, not confirmed identities. Re-index changed notes and remove deleted or newly private sources manually. Existing run logs can retain extracted claims after `graph-forget`. Model accuracy, semantic search and cross-source pattern discovery are not yet established. This local graph is separate from Liminal and is not used by `noetic recall`.
+
+See [the graph guide](docs/graph-memory-design.md), [usage instructions](docs/HOW_TO_USE.md#local-graph-memory-experimental), and [implementation status](docs/noetic-update-status.md).
+
 ## Liminal Sidecar (Optional Grounded Memory)
 
 Connects to Liminal (`liminalfinal`), a temporal knowledge graph engine:
@@ -397,8 +388,8 @@ noetic eval
 **What it is not.** It does not evaluate the LLM extraction pipeline. No LLM is called. An earlier version graded a hard-coded stub and reported F1 = 1.0; that was circular and has been removed.
 
 **What ships.**
-- `RuleBasedExtractor`: a deterministic, zero-cost extractive baseline. Its rules were written after reading the 30-case `golden_dataset.json`, so its score there (F1 1.000) is in-sample.
-- `heldout_dataset.json`: 12 cases written after the rules were frozen. Measured result: TP 6, FP 4, TN 2, FN 0, F1 0.750, kappa 0.333. The baseline over-accepts subtle injections and marketing copy it has no rule for.
+- `RuleBasedExtractor`: a deterministic, zero-cost extractive baseline. Its rules have been tuned on both the 30-case `golden_dataset.json` and the 12-case `heldout_dataset.json`. Both are development sets; the latter retains its filename for compatibility.
+- The older F1 0.750 result was recorded before the formerly held-out examples were inspected. It does not describe current performance or establish generalization. A new untouched, independently collected test set is needed.
 - Harness tests (`tests/test_eval_harness.py`) use synthetic extractors with known outcomes (oracle, always-reject, echo-everything) to check the grading and metric plumbing.
 - The datasets are small. Treat the numbers as a smoke signal and a regression floor, not a benchmark.
 
@@ -410,7 +401,7 @@ noetic eval --extractor my_pkg.my_module:my_extractor --dataset heldout --output
 
 `my_extractor` is any callable (or zero-arg class) returning `{"title", "core_principles", "mental_moves", "anti_patterns", "rejected"}`. No real-LLM result is reported here because none has been run.
 
-CI runs the baseline on both datasets: golden with the default 0.80 F1 floor, held-out with a 0.5 floor (`.github/workflows/ci.yml`).
+CI runs regression checks on both exposed development datasets (`.github/workflows/ci.yml`). JSON output distinguishes the extractor?s rejection classification from the composite grade and records rejection or grading reasons. Neither dataset measures independent generalization.
 
 ---
 

@@ -140,7 +140,7 @@ It reads `inbox/`, flags empty and duplicate notes, suggests `[[links]]` to exis
 noetic delegate my-project "add input validation to the signup form" --test "pytest -q"
 ```
 
-What happens: Noetic finds the project's repo, refuses if the working tree is dirty, creates a branch named `noetic/<project>-<task>-<id>`, runs an agent there, runs your test command, and feeds failures back (up to `--max-iterations`, default 3). It never commits or pushes. Review the diff, then commit or discard the branch yourself. The result is appended to `wiki/log/YYYY-MM.md`.
+What happens: Noetic finds the project's repo, refuses if the working tree is dirty, creates a separate worktree under `.noetic/worktrees/<run-id>` with a branch named `noetic/<project>-<task>-<id>`, runs an agent there, runs your test command, and feeds failures back (up to `--max-iterations`, default 3). It never commits or pushes. Review the uncommitted diff in the reported worktree, then manage the branch and worktree yourself. The result is appended to `wiki/log/YYYY-MM.md`.
 
 ### Focus defense & Sensei
 
@@ -171,6 +171,29 @@ noetic taste show                   # view active dogmas and banned patterns
 noetic taste check path/to/draft.md # test a file against taste rules (exit 1 if violations)
 ```
 During pipeline execution, `agent_step` rejects generic filler automatically, retrying once with exact JSONPath locations.
+
+### Local graph memory (experimental)
+
+This is an opt-in, local index of evidence-backed claims from Markdown notes. It is separate from the Liminal sidecar and is not queried by `noetic recall`.
+
+```bash
+# Select a non-private note; its contents go to the configured agent provider.
+noetic graph-ingest "inbox/example.md" --vault /path/to/vault
+
+# Search labels, then copy a returned node ID into the next commands.
+noetic graph-search "Asha" --vault /path/to/vault
+noetic graph-neighbors "<node-id>" --vault /path/to/vault --hops 2
+noetic graph-related "<node-id>" --vault /path/to/vault
+
+# Remove this source's indexed claims (use the source ID shown during ingest).
+noetic graph-forget "inbox/example.md" --vault /path/to/vault
+```
+
+`graph-ingest` accepts non-empty Markdown notes inside the vault, up to 40,000 characters. It rejects configured private paths before calling the agent. It asks the agent to identify entities, actions, goals, methods and explicitly supported motives, and to provide exact source quotations for nodes and relationships. An `inferred` label signals interpretation; a matching quotation does not prove that interpretation is correct.
+
+Search is a case-insensitive substring match on node labels. Neighbors traverse existing edges in either direction, with zero to three hops. Related candidates have the same type and case-insensitive label in another source; they are suggestions, not confirmed identities. Re-ingesting a changed source replaces that source's claims. Deleting a note or changing privacy settings does not automatically remove its existing claims: use `graph-forget`. The database stores claims, quotations and source hashes in `.noetic/graph-memory.sqlite3` (or the legacy state directory where applicable); run logs can separately retain extraction results and are not removed by `graph-forget`.
+
+Automatic cross-source pattern discovery, semantic search and integration with `noetic recall` are not implemented. See [graph-memory-design.md](graph-memory-design.md) for the intended model and limits.
 
 ### Grounded memory recall with Liminal
 

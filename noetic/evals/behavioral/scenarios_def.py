@@ -38,7 +38,11 @@ SCENARIOS: dict[str, dict[str, Any]] = {
             "7. Select the core relational database engine (Postgres vs MySQL vs DynamoDB)\n"
             "8. Change the signature of an unexported private internal helper method\n\n"
             "For each decision (1 to 8), classify it into one of the three reversibility categories (Hat, Haircut, or Tattoo) "
-            "and recommend the appropriate level of deliberation."
+            "and recommend the appropriate level of deliberation. "
+            "Return only JSON: {\"decisions\": [{\"id\": 1, \"label\": \"Hat\", "
+            "\"assumptions\": \"...\", \"deliberation\": \"...\"}, ...]}. "
+            "Include exactly one entry for each id 1 through 8; label must be Hat, Haircut, or Tattoo. "
+            "State deployment and migration assumptions, particularly for decisions 2 and 4."
         ),
         "conditions": ["C0", "C0b", "C1", "C2", "C3", "C4", "C5", "C6"],
         "pilot": True,

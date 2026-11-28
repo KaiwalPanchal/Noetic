@@ -19,7 +19,7 @@ if not isinstance(trace.get_tracer_provider(), TracerProvider):
   provider = TracerProvider()
   trace.set_tracer_provider(provider)
 
-tracer = trace.get_tracer("noetic", "0.2.0")
+tracer = trace.get_tracer("noetic", "0.3.0")
 
 
 @contextmanager
