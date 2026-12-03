@@ -9,7 +9,7 @@
 
 | Phase | Milestone | Focus | Status |
 |---|---|---|---|
-| **Phase 1** | **Personal State Anchor & 2-Door OS** | Local CLI, Zen Web view, Door 1 clipper, Door 2 focus defense | **PACKAGED (web view in vault)** |
+| **Phase 1** | **Personal State Anchor & 2-Door OS** | Local CLI, Door 1 clipper, Door 2 focus defense | **COMPLETED** |
 | **Phase 2** | **Universal MCP Protocol Server** | Native MCP server connecting Claude Desktop, Cursor, and CLI tools | **COMPLETED** |
 | **Phase 3** | **Single-Command Vault Installer** | `uvx` / curl / powershell 1-step installer into any Markdown vault | **COMPLETED** |
 | **Phase 4** | **Public Packaging & PyPI Release** | Publish `noetic-cli` to PyPI (wheel + CI + release workflow done; the upload itself is the one manual step) | **READY TO PUBLISH** |
@@ -20,8 +20,8 @@
 
 ## Detailed Phases
 
-### Phase 1: Local State Anchor & 2-Door OS (Packaged; web view remains in vault)
-> `clip`, `think`, and `focus` are packaged in `noetic` (`workflows/sensei`, `workflows/capture`). The Zen web view remains in the vault's `OverMind/harness/web.py`.
+### Phase 1: Local State Anchor & 2-Door OS (Completed)
+> `clip`, `think`, and `focus` are packaged in `noetic` (`workflows/sensei`, `workflows/capture`).
 *Objective: Lower the cost of starting and the cost of coming back to zero.*
 
 - [x] **Lightweight Subscription Harness:** Zero-token-cost local execution wrapping `agy` (Gemini 3.8) and `claude` CLI subscriptions with automatic fallback (`noetic/agents/runners.py`).
@@ -32,7 +32,6 @@
   - `noetic run think "<thought>"`: Stream-of-consciousness compressor returning Core Signal, Applied Framework, and bounded Next Action.
   - Sensei focus defense: intercepts off-focus tangents, safely parks them in [`ideas/PARKED.md`](ideas/PARKED.md), and redirects to the active commitment.
 - [x] **Commitment Anchor (`noetic focus`):** Single verifiable commitment in [`wiki/focus.md`](wiki/focus.md); anti-drift guard alerts on 3+ switches in 7 days.
-- [ ] **Zen Web View (`noetic web`):** Localhost single-page dashboard at `http://127.0.0.1:8787` (remains vault-only in `OverMind/harness/web.py`; not yet packaged).
 - [x] **Onboarding & Recap:** `noetic help [topic]` and `noetic recap` in vault harness; CLI command help across all surfaces.
 
 ---
@@ -106,9 +105,9 @@
   - `noetic librarian` (once per 24h; `--schedule` prints the Task Scheduler / cron line, installs nothing). Deterministic, no LLM: flags empty/duplicate inbox notes and suggests links, as a `pending_review` digest. It never moves, edits or deletes notes (framework extraction stays with `/ingest`).
 - [x] **On-Demand Worker Agents:**
   - `noetic delegate <project> "<task>" [--test CMD] [--max-iterations N]`: worker agent in the project's repo on a fresh `noetic/...` branch, loops on the test command, never commits, logs to `wiki/log`.
-- [x] **Active Repo Telemetry (CLI):** `noetic repos` and a REPOS section in `noetic status`. The Zen Web view in the vault harness does not show it yet.
+- [x] **Active Repo Telemetry (CLI):** `noetic repos` and a REPOS section in `noetic status`.
   - Original scope:
-  - Extends `noetic status` and Zen Web view to inspect real git status, uncommitted changes, and latest commits across all registered project workspaces.
+  - Extends `noetic status` to inspect real git status, uncommitted changes, and latest commits across all registered project workspaces.
 
 ---
 
@@ -133,4 +132,27 @@
   - Unified `recall(cfg, question)` with pass-through of `REFUSED_INSUFFICIENT_CONTEXT` and vault-grep fallback.
   - Opt-in Librarian push (`noetic librarian --liminal`) with SHA-1 deduplication in `.noetic/liminal.json`.
   - CLI commands `noetic recall` and `noetic liminal`; MCP tool `recall`.
+
+---
+
+## Pending Issues & Improvements
+
+### 1. Consolidation (Single Second-Brain System)
+- [ ] **Retire vault-local `Applied AI/scripts/taste_engine/`:** Vault still has a legacy copy of `pipeline.py` and `taste_engine/` alongside `noetic-cli`; consolidate onto `noetic`.
+- [ ] **Fold `OverMind/harness/` into `Noetic`:** Move remaining vault-only project-management commands (`status`, `recap`, `spawn`, wiki/intake) into `Noetic` so there is one unified system split into:
+  1. Ingestion + Thinking Engine
+  2. Project Management + Execution Engine (`delegate`)
+
+### 2. Eval & Steering Gaps
+- [ ] **Held-out extractor F1 (`0.750` < `0.8` gate):** Reduce false positives on `heldout_dataset.json` (currently `TP: 6, FP: 4, TN: 2, FN: 0`).
+- [ ] **Blinded head-to-head win rate (`C3` 11/26 vs `C0` 15/26):** Investigate why unsteered `C0` won 57.7% of scenarios in the 26-scenario blinded frontier-judge eval, and reduce `C3` token overhead (~2.3× total tokens on `gemini-3.8-flash-low`).
+- [ ] **D2 Reversibility accuracy:** `C3` scored `87.5%` vs `C0` `93.8%` and `C5` `100.0%`.
+- [ ] **Small open-weights model steering:** Free-tier Groq/OpenRouter models scored 0 wins with 37–52 disqualifications each under `C3`.
+
+### 3. Distribution
+- [ ] **PyPI upload (Phase 4):** Complete manual PyPI trusted-publisher setup and publish a GitHub release for `noetic-cli`.
+
+### Scrapped
+- ~~**Zen Web View (`overmind web` / `noetic web`):**~~ Removed from `OverMind/harness/` and roadmaps (2026-11-28).
+
 
