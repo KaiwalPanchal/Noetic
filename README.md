@@ -402,6 +402,8 @@ noetic eval
 - Harness tests (`tests/test_eval_harness.py`) use synthetic extractors with known outcomes (oracle, always-reject, echo-everything) to check the grading and metric plumbing.
 - The datasets are small. Treat the numbers as a smoke signal and a regression floor, not a benchmark.
 
+[Transfer study](docs/extraction/README.md) · 48 frozen passages, all independent labels pending.
+
 **Plug in a real extractor.**
 
 ```bash
