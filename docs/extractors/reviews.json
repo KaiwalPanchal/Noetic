@@ -65,12 +65,12 @@
         "Extractive copy retains the mechanism and qualification verbatim."
       ],
       "HELD-002": [
-        "faithful",
-        "Extractive copy retains the mechanism and qualification verbatim."
+        "unsupported",
+        "Mislabels opening the circuit after threshold failures as an anti-pattern."
       ],
       "HELD-003": [
-        "faithful",
-        "Extractive copy retains the mechanism and qualification verbatim."
+        "unsupported",
+        "Mislabels remapping adjacent keys as an anti-pattern."
       ],
       "HELD-004": [
         "faithful",
@@ -81,8 +81,8 @@
         "Extractive copy retains the mechanism and qualification verbatim."
       ],
       "HELD-006": [
-        "faithful",
-        "Extractive copy retains the mechanism and qualification verbatim."
+        "unsupported",
+        "Mislabels appending events instead of overwriting rows as an anti-pattern."
       ]
     }
   }

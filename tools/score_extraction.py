@@ -55,14 +55,30 @@ def summarize(run, review, cases):
     return result
 
 
-def report():
+def report(directory=BASE):
     cases = json.loads(DATA.read_text(encoding="utf-8"))
-    reviews = json.loads((BASE / "reviews.json").read_text(encoding="utf-8"))
-    runs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (BASE / "runs").glob("*.json")}
+    reviews = json.loads((directory / "reviews.json").read_text(encoding="utf-8"))
+    runs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (directory / "runs").glob("*.json")}
     if runs.keys() != reviews.keys():
         raise ValueError("Missing run or review")
     return {key: summarize(run, reviews[key], cases) for key, run in runs.items()}
 
 
 if __name__ == "__main__":
-    print(json.dumps(report(), indent=2))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("directory", type=Path, nargs="?", default=BASE)
+    parser.add_argument("--markdown", action="store_true")
+    args = parser.parse_args()
+    results = report(args.directory)
+    if args.markdown:
+        print("| Model | Accuracy | F1 | Faithful | Errors | P50 s | P95 s | Seconds/faithful | USD/faithful |")
+        print("|---|---:|---:|---:|---:|---:|---:|---:|---|")
+        for name, m in results.items():
+            seconds = m["seconds_per_usable"]
+            cost = "unmeasured" if seconds is not None else "undefined"
+            elapsed = f"{seconds:.6f}" if seconds is not None else "undefined"
+            print(f"| {name} | {m['accuracy']:.3f} | {m['f1']:.3f} | {m['faithful']} | {m['errors']} "
+                  f"| {m['p50']:.6f} | {m['p95']:.6f} | {elapsed} | {cost} |")
+    else:
+        print(json.dumps(results, indent=2))

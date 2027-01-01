@@ -31,5 +31,5 @@ def test_reviewed_attempts_match_recorded_outputs():
 
 def test_rule_approval_is_distinct_from_faithfulness():
     m = report()["rule-based-baseline"]
-    assert m["faithful"] == 6 and m["fp"] == 4
+    assert m["faithful"] == 3 and m["unsupported"] == 3 and m["fp"] == 4
     assert m["accuracy"] == 8 / 12 and m["f1"] == 0.75

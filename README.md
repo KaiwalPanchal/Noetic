@@ -399,7 +399,7 @@ noetic eval
 - Harness tests (`tests/test_eval_harness.py`) use synthetic extractors with known outcomes (oracle, always-reject, echo-everything) to check the grading and metric plumbing.
 - The datasets are small. Treat the numbers as a smoke signal and a regression floor, not a benchmark.
 
-**Local extraction pilot.** On 12 exposed examples the rules, Qwen2.5-0.5B-Instruct and Qwen3-0.6B achieved admission accuracy of 8/12, 6/12 and 6/12. The AI grader found unsupported additions in 4/6 and 6/6 generated positive notes. [Compare every response and replay grading](docs/extractors/rubric.md).
+**Local extraction pilot.** On 12 exposed examples the rules, Qwen2.5-0.5B-Instruct and Qwen3-0.6B achieved admission accuracy of 8/12, 6/12 and 6/12. After review, 3/6 rule outputs reversed field meaning. The AI grader found unsupported additions in 4/6 and 6/6 generated positive notes. [Compare every response and replay grading](docs/extractors/rubric.md).
 
 **Plug in a real extractor.**
 
