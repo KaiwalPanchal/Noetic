@@ -61,7 +61,9 @@ class Run:
       self.state["steps"][name]["cache_key"] = cache_key
     self.save()
     try:
-      output = fn()
+      from noetic.telemetry.tracer import operation
+      with operation("noetic.step", step=name):
+        output = fn()
     except PipelineError as exc:
       self.state["steps"][name]["status"] = "failed"
       self.state.update(status="failed", error=exc.payload)

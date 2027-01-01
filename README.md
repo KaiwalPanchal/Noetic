@@ -414,6 +414,12 @@ CI runs the baseline on both datasets: golden with the default 0.80 F1 floor, he
 
 ---
 
+## Optional tracing
+
+Local run JSON remains the recovery record. To send traces to a trusted OTLP HTTP/protobuf collector such as a local Phoenix instance, install `opentelemetry-exporter-otlp-proto-http` separately. Export `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` with your collector's full traces URL or `OTEL_EXPORTER_OTLP_ENDPOINT` with a base URL (the exporter appends /v1/traces). Restart the CLI. Without an endpoint Noetic creates no exporter.
+
+Pipeline spans contain executed steps and agent attempts. A successful agent span means the adapter returned successfully. Schema errors can still lead to another attempt. Cached steps issue no new call. Workflow, step, agent and configured model identifiers, character counts, timing and reported costs may leave the machine along with SDK resource attributes. Use non-sensitive identifiers. Prompt and response text, vault paths and exception messages are excluded from Noetic spans. Characters are not tokens. Token usage and unreported costs stay unknown. Tested with a loopback receiver only.
+
 ## Security & Architectural Threat Model
 
 - **Static policy gate (`noetic/gates/policy_gate.py`).** A best-effort denylist, **not a sandbox**. `validate_python_ast` blocks dangerous builtins (`eval`, `exec`, `compile`, `__import__`, `getattr`, `open`, ...), forbidden imports (`subprocess`, `importlib`, `ctypes`, `builtins`, `socket`, `pty`), `os.system`/`os.popen`/`shutil.rmtree` including through import aliases, and dunder-based escape chains (`__class__`, `__subclasses__`, `__globals__`, ...). Python can still be obfuscated past a denylist, and the project runs no process sandbox. Do not execute untrusted code on the strength of this check.

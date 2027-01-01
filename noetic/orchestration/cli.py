@@ -18,7 +18,9 @@ def execute(cfg: Config, command: str, args: dict, run_id: str | None = None):
   run = Run(cfg, command, args, run_id)
   print(f"run {run.id}")
   try:
-    outputs = PIPELINES[command].fn(run, args)
+    from noetic.telemetry.tracer import operation
+    with operation("noetic.pipeline", workflow=command):
+      outputs = PIPELINES[command].fn(run, args)
   except PipelineError as exc:
     print(f"\n✗ FAILED: {exc}\n  Fix the cause, then: noetic run resume {run.id}")
     sys.exit(1)
