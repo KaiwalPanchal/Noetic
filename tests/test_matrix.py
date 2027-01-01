@@ -20,3 +20,14 @@ def test_historical_failures_count_and_no_single_run_percentiles():
     summary = generate_markdown(data).split("## Attempts by configuration")[1]
     assert summary.count("| 0/1 | N/A | N/A | N/A |") == 2
     assert summary.count("| 1/1 | N/A | N/A | N/A |") == 6
+
+
+def test_prompt_fields_follow_actual_output_schema():
+    from tools.benchmark_matrix import fixture_request
+
+    for name, expected in (("ingest", "framework"), ("briefing", "briefing_narrative"),
+                           ("draft", "thread"), ("curate", "curation"), ("research", "research")):
+        prompt, schema = fixture_request(name)
+        assert schema["title"] == expected
+        assert all(field in prompt for field in schema["required"])
+        assert "core_principles" not in prompt

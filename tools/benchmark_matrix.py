@@ -40,7 +40,7 @@ WORKFLOW_FIXTURES = {
             "Don't wait until you know who you are to get started; making things is how you discover yourself. "
             "Steal from multiple heroes, never just one, because copying one person is plagiarism, but copying ten is research. "
             "Keep a swipe file of ideas and remix them. Side projects and hobbies are where real breakthroughs occur.'\n\n"
-            "Extract the title, core_principles, mental_moves, and anti_patterns into the required schema."
+            "Extract a reusable decision framework. Preserve the polarity of prohibitions."
         ),
     },
     "research": {
@@ -57,7 +57,7 @@ WORKFLOW_FIXTURES = {
         "prompt": (
             "Evaluate this candidate idea against the taste stances:\n\n"
             "SOURCE: 'A deterministic financial state machine for autonomous debt collection calls.'\n"
-            "Extract candidate curation packages, stances, and reasons why it passes or gets rejected."
+            "Stance: preserve human control of financial actions. Reject ideas lacking an authorization boundary. Explain the decision."
         ),
     },
     "draft": {
@@ -68,7 +68,7 @@ WORKFLOW_FIXTURES = {
         ),
     },
     "briefing": {
-        "schema": "briefing",
+        "schema": "briefing_narrative",
         "prompt": (
             "Summarize the morning vault briefing: 3 tasks active (eval benchmark, OTel exporter, MCP tests), "
             "2 blocker risks (Claude API quota 429, LiveKit key rotation), and next 14-day priority."
@@ -88,6 +88,13 @@ HARNESS_MODELS = {
         "opus",
     ],
 }
+
+
+def fixture_request(name):
+    fixture = WORKFLOW_FIXTURES[name]
+    schema = prompts.schema(fixture["schema"])
+    fields = ", ".join(schema["required"])
+    return fixture["prompt"] + "\nRequired top-level fields: " + fields, schema
 
 
 def run_benchmark(harnesses: list[str], models_filter: list[str] | None, workflows_filter: list[str] | None) -> list[dict]:
@@ -114,10 +121,7 @@ def run_benchmark(harnesses: list[str], models_filter: list[str] | None, workflo
             print("-" * 80)
 
             for wf_name in target_workflows:
-                fixture = WORKFLOW_FIXTURES[wf_name]
-                schema_name = fixture["schema"]
-                schema = prompts.schema(schema_name)
-                prompt = fixture["prompt"]
+                prompt, schema = fixture_request(wf_name)
 
                 print(f"  - Workflow: {wf_name:<10} ... ", end="", flush=True)
 
@@ -245,7 +249,7 @@ def main():
     if models_filter and set(models_filter) - {m for h in harnesses for m in HARNESS_MODELS[h]}:
         parser.error("Model not in requested harness matrix")
     for name in workflows:
-        prompts.schema(WORKFLOW_FIXTURES[name]["schema"])
+        fixture_request(name)
     if not args.live:
         print(f"Verified {len(workflows)} fixture schemas. No provider calls. Use --live to opt in.")
         return
