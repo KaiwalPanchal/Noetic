@@ -8,7 +8,7 @@
 
 Noetic helps engineers turn source material into reusable Markdown decision rules. A model proposes the note. You review it before using it in a later decision. Files live in your vault. Configured external agents can receive source text and context.
 
-**Is saving a rule worth it?** [Compare the actual answers](docs/decision-study.md) from a local model given no reference, raw code, one saved rule or two stacked rules. In two tasks repeated twice per condition, the blinded AI grader found 0/16 ready to use. Raw code missed fewer constraints than saved rules. A run ID alone cannot tell you whether cached work is fresh.
+**Is saving a rule worth it?** [Compare the actual answers](docs/decision-study.md) from a local model given no reference, raw code, one saved rule or two stacked rules. In two tasks repeated twice per condition, the blinded AI grader found 0/16 ready to use. The apparent raw-code advantage disappears if repeating an instruction earns no credit. A run ID alone cannot tell you whether cached work is fresh.
 
 > **Names, to avoid confusion.** The repo and project are **Noetic** (https://github.com/KaiwalPanchal/Noetic; locally the folder may be called `noetic`). The installable Python package is **`noetic-cli`** (it provides the `noetic` and `noetic-mcp` commands). The importable modules are **`noetic`** (the core) and **`workflows`** (self-contained products such as `taste_engine` and `twitter`). "Taste Engine" is the name of the vault-side system the package installs.
 

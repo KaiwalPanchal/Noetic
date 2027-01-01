@@ -2,7 +2,7 @@
 
 ## Matched-source follow-up
 
-**Measured locally.** No ready-to-use decisions in 16 attempts. All four pairs per arm tied raw on usability. Raw missed fewer constraints than either saved-rule arm. For these one-off tasks, read the relevant function before investing in a rule library. There is no measured break-even point.
+**Measured locally.** No ready-to-use decisions in 16 attempts. All four pairs per arm tied raw on usability. The apparent constraint advantage is fragile. D12 and D14 repeat the preservation requirement without describing how. Removing that one credit per repeat changes raw from six misses to eight, tying both saved-rule arms. The original blinded grades stand. For these one-off tasks, read the relevant function before investing in a rule library. There is no measured break-even point.
 
 | Context | Supported /4 | Trade-off /4 | Missed /12 | Revision points /8 ↓ | Usable /4 | Input / output tokens | Total seconds |
 |---|---:|---:|---:|---:|---:|---:|---:|
