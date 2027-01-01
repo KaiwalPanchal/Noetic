@@ -41,6 +41,7 @@ jobs:
     - name: Verify CLI and MCP import
       run: |
         noetic doctor
+        noetic mcp-test
         noetic --help
 
   package:

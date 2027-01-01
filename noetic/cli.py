@@ -87,13 +87,41 @@ def mcp(
 
   vault_path = Path(vault).resolve() if vault else None
   server = create_mcp_server(vault_path)
-  console.print(f"[bold cyan]Starting Noetic MCP Server (transport: {transport})...[/bold cyan]")
+  if transport != "stdio":
+    console.print(f"[bold cyan]Starting Noetic MCP Server (transport: {transport})...[/bold cyan]")
   if transport == "stdio":
     server.run(transport="stdio")
   elif transport == "sse":
     server.run(transport="sse", port=port)
   else:
     server.run(transport="streamable-http", port=port)
+
+
+@app.command("mcp-test")
+def mcp_test(
+    timeout: float = typer.Option(30.0, "--timeout", min=0.001),
+    config: Path = typer.Option(None, "--config", exists=True, dir_okay=False),
+    vault: Path = typer.Option(None, "--vault", exists=True, file_okay=False),
+):
+  """Check the installed stdio server in an empty vault. Optionally check a client mapping."""
+  import asyncio
+  from noetic.mcp.diagnostics import probe, validate_config
+  if bool(config) != bool(vault):
+    raise typer.BadParameter("Pass --config and --vault together")
+  try:
+    if config:
+      validate_config(config, vault)
+    tools, resources = asyncio.run(asyncio.wait_for(probe(), timeout))
+  except asyncio.TimeoutError:
+    console.print("MCP stdio check timed out")
+    raise typer.Exit(code=1)
+  except (OSError, ValueError, RuntimeError) as exc:
+    console.print(f"MCP check failed: {exc}", markup=False)
+    raise typer.Exit(code=1)
+  except Exception as exc:
+    console.print(f"MCP session failed: {type(exc).__name__}")
+    raise typer.Exit(code=1)
+  console.print(f"MCP stdio OK: {tools} tools, {resources} resources")
 
 
 @app.command("mcp-config")
