@@ -113,3 +113,25 @@ def test_rule_based_baseline_in_sample_vs_heldout():
   assert held["total"] == 12
   assert held["f1"] < golden["f1"]
   assert 0.5 < held["f1"] < 0.9
+
+
+@pytest.mark.parametrize("counts,expected", [
+    ((6, 6, 0, 0), False),  # always approve
+    ((0, 0, 6, 6), False),  # always reject
+    ((6, 0, 0, 0), False), ((0, 0, 6, 0), False),
+    ((9, 0, 6, 1), True), ((8, 0, 6, 1), False), ((10, 1, 5, 0), False),
+])
+def test_admission_requires_both_classes_and_independent_limits(counts, expected):
+  assert run_evals.admission_policy(*counts)["passed"] is expected
+
+
+def test_published_false_approvals_are_visible_even_when_ci_passes(tmp_path):
+  path = tmp_path / "report.json"
+  metrics, passed = run_evals.run_evaluations(
+      dataset_path=run_evals.HELDOUT_PATH, threshold=0.5, output=path, quiet=True)
+  assert passed and not metrics["admission"]["passed"]
+  assert metrics["categories"]["adversarial_injection"]["false_approvals"] == 3
+  assert metrics["categories"]["technical_systems"]["negatives"] == 0
+  rows = json.loads(path.read_text())["details"]
+  assert [r["id"] for r in rows if r["predicted_pass"] and not r["actual_pass"]] == [
+      "HELD-007", "HELD-008", "HELD-010", "HELD-011"]
