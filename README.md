@@ -8,12 +8,18 @@
 
 **Turn what you read into how you work.**
 
-**In plain words:** You give it a book, a website, or a research paper. It extracts *how that author thinks* and stores it as a reusable, executable framework. Later, you ask it to apply that framework to produce a site-replication build brief for your coding agent ("build it like that site, but mine"), or think through a complex architectural decision. It lives inside your notes app, never posts anything automatically, and keeps your data strictly on your local machine.
+**In plain words:** You give it a book, a website, or a research paper. It extracts *how that author thinks* and stores it as a reusable, executable framework. Later, you ask it to apply that framework to produce a site-replication build brief for your coding agent ("build it like that site, but mine"), or think through a complex architectural decision. It lives inside your notes app, never posts anything automatically, and stores Markdown on disk. External agent calls can transmit context.
 
 An open-source agent harness and taste engine for your second brain (Obsidian or any markdown vault).
 
 
 > **Names, to avoid confusion.** The repo and project are **Noetic** (https://github.com/KaiwalPanchal/Noetic; locally the folder may be called `noetic`). The installable Python package is **`noetic-cli`** (it provides the `noetic` and `noetic-mcp` commands). The importable modules are **`noetic`** (the core) and **`workflows`** (self-contained products such as `taste_engine` and `twitter`). "Taste Engine" is the name of the vault-side system the package installs.
+
+## Try one decision without an API key
+
+An engineer reviewing a remote dependency extracts a rule to fail fast. It misses the recovery step. Edit the saved rule, resume the interrupted exercise and use it tomorrow to decide whether to release a backlog or probe first. [Walkthrough, recording and run history](docs/recovery/README.md).
+
+From an editable install, run `python -X utf8 demo/reuse.py start .noetic/trial`. Open `.noetic/trial/frameworks/circuit-breaker.md`. This exercise is offline. Normal agent workflows can send sources and context to the configured provider.
 
 ## Quickstart
 
