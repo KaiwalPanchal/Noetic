@@ -11,6 +11,9 @@ import json
 from pathlib import Path
 import sys
 import time
+import math
+from collections import defaultdict
+from tempfile import TemporaryDirectory
 
 if sys.stdout and hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -37,7 +40,16 @@ WORKFLOW_FIXTURES = {
             "Don't wait until you know who you are to get started; making things is how you discover yourself. "
             "Steal from multiple heroes, never just one, because copying one person is plagiarism, but copying ten is research. "
             "Keep a swipe file of ideas and remix them. Side projects and hobbies are where real breakthroughs occur.'\n\n"
-            "Extract the title, core_principles, mental_moves, and anti_patterns into the required schema."
+            "Extract a reusable decision framework. Preserve the polarity of prohibitions."
+        ),
+    },
+    "research": {
+        "schema": "research",
+        "prompt": (
+            "Evaluate this public source without browsing: https://github.com/KaiwalPanchal/Noetic "
+            "The rule baseline approved 6 valid inputs and 4 of 6 negatives on 12 exposed cases. "
+            "Research question: does schema validation establish extraction safety? "
+            "Use only this evidence and preserve its limits."
         ),
     },
     "curate": {
@@ -45,7 +57,7 @@ WORKFLOW_FIXTURES = {
         "prompt": (
             "Evaluate this candidate idea against the taste stances:\n\n"
             "SOURCE: 'A deterministic financial state machine for autonomous debt collection calls.'\n"
-            "Extract candidate curation packages, stances, and reasons why it passes or gets rejected."
+            "Stance: preserve human control of financial actions. Reject ideas lacking an authorization boundary. Explain the decision."
         ),
     },
     "draft": {
@@ -56,7 +68,7 @@ WORKFLOW_FIXTURES = {
         ),
     },
     "briefing": {
-        "schema": "briefing",
+        "schema": "briefing_narrative",
         "prompt": (
             "Summarize the morning vault briefing: 3 tasks active (eval benchmark, OTel exporter, MCP tests), "
             "2 blocker risks (Claude API quota 429, LiveKit key rotation), and next 14-day priority."
@@ -78,9 +90,16 @@ HARNESS_MODELS = {
 }
 
 
+def fixture_request(name):
+    fixture = WORKFLOW_FIXTURES[name]
+    schema = prompts.schema(fixture["schema"])
+    fields = ", ".join(schema["required"])
+    return fixture["prompt"] + "\nRequired top-level fields: " + fields, schema
+
+
 def run_benchmark(harnesses: list[str], models_filter: list[str] | None, workflows_filter: list[str] | None) -> list[dict]:
     results = []
-    cwd = REPO_ROOT
+
 
     target_workflows = [w for w in WORKFLOW_FIXTURES if not workflows_filter or w in workflows_filter]
 
@@ -102,22 +121,20 @@ def run_benchmark(harnesses: list[str], models_filter: list[str] | None, workflo
             print("-" * 80)
 
             for wf_name in target_workflows:
-                fixture = WORKFLOW_FIXTURES[wf_name]
-                schema_name = fixture["schema"]
-                schema = prompts.schema(schema_name)
-                prompt = fixture["prompt"]
+                prompt, schema = fixture_request(wf_name)
 
                 print(f"  - Workflow: {wf_name:<10} ... ", end="", flush=True)
 
                 t0 = time.time()
                 try:
-                    res = run_agent(harness, prompt, schema, cwd=cwd, model=model, timeout=300)
+                    with TemporaryDirectory() as folder:
+                        res = run_agent(harness, prompt, schema, cwd=Path(folder), model=model,
+                                        tools=[], timeout=300)
                     duration = round(time.time() - t0, 2)
 
                     if not res.ok:
                         err_code = res.error.get("code", "ERROR") if res.error else "ERROR"
-                        err_detail = res.error.get("detail", "") if res.error else "Failed"
-                        print(f"FAILED ({err_code}: {err_detail[:60]}) [{duration}s]")
+                        print(f"FAILED ({err_code}) [{duration}s]")
                         results.append({
                             "harness": harness,
                             "model": model,
@@ -125,7 +142,7 @@ def run_benchmark(harnesses: list[str], models_filter: list[str] | None, workflo
                             "status": err_code,
                             "duration_s": duration,
                             "schema_valid": False,
-                            "schema_errors": [err_detail],
+                            "schema_errors": [err_code],
                             "cost_usd": res.cost_usd,
                         })
                         continue
@@ -152,7 +169,7 @@ def run_benchmark(harnesses: list[str], models_filter: list[str] | None, workflo
 
                 except Exception as exc:
                     duration = round(time.time() - t0, 2)
-                    print(f"EXCEPTION: {str(exc)[:60]} [{duration}s]")
+                    print(f"EXCEPTION: {type(exc).__name__} [{duration}s]")
                     results.append({
                         "harness": harness,
                         "model": model,
@@ -160,7 +177,7 @@ def run_benchmark(harnesses: list[str], models_filter: list[str] | None, workflo
                         "status": "EXCEPTION",
                         "duration_s": duration,
                         "schema_valid": False,
-                        "schema_errors": [str(exc)],
+                        "schema_errors": [type(exc).__name__],
                         "cost_usd": None,
                     })
 
@@ -188,25 +205,59 @@ def generate_markdown(results: list[dict]) -> str:
     md += "| :--- | :--- | :--- | :--- | :---: | :---: | :---: |\n"
     for r in results:
         valid_str = "✅ Yes" if r["schema_valid"] else f"❌ No ({len(r['schema_errors'])} errs)"
-        cost_str = f"${r['cost_usd']:.4f}" if r.get("cost_usd") else "N/A"
+        cost_str = f"${r['cost_usd']:.4f}" if r.get("cost_usd") is not None else "N/A"
         md += f"| `{r['harness']}` | `{r['model']}` | `{r['workflow']}` | `{r['status']}` | {r['duration_s']}s | {valid_str} | {cost_str} |\n"
+    groups = defaultdict(list)
+    for row in results:
+        groups[row["harness"], row["model"], row["workflow"]].append(row)
+    md += "\n## Attempts by configuration\n\n"
+    md += "Latency includes failures. Nearest-rank percentiles require repeated attempts. "
+    md += "Missing cost or token data is unknown. Schema success alone cannot establish factual accuracy.\n\n"
+    md += "| Harness | Model | Workflow | Valid / attempts | P50 s | P95 s | Reported USD |\n"
+    md += "|---|---|---|---:|---:|---:|---:|\n"
+    for (h, m, w), rows in groups.items():
+        times = sorted(r["duration_s"] for r in rows)
+        n = len(rows)
+        p50, p95 = (times[math.ceil(n * q) - 1] if n > 1 else "N/A" for q in (.5, .95))
+        cost = (sum(r["cost_usd"] for r in rows)
+                if all(r.get("cost_usd") is not None for r in rows) else "N/A")
+        valid = sum(r["status"] == "SUCCESS" and r["schema_valid"] for r in rows)
+        md += f"| {h} | {m} | {w} | {valid}/{n} | {p50} | {p95} | {cost} |\n"
     return md
 
 
 def main():
     parser = argparse.ArgumentParser(description="Benchmark workflows across harnesses and models.")
+    parser.add_argument("--live", action="store_true", help="Allow provider calls that may incur charges")
+    parser.add_argument("--repeats", type=int, choices=range(1, 11), default=1)
     parser.add_argument("--harnesses", default="agy,claude", help="Comma-separated list of harnesses (agy, claude)")
     parser.add_argument("--models", help="Comma-separated list of model names")
-    parser.add_argument("--workflows", help="Comma-separated list of workflows (ingest, curate, draft, briefing)")
-    parser.add_argument("--output-json", default="docs/benchmark-matrix.json", help="Path to write JSON output")
-    parser.add_argument("--output-md", default="docs/benchmark-matrix.md", help="Path to write Markdown output")
+    parser.add_argument("--workflows", help="Comma-separated list of workflows (ingest, curate, research, draft, briefing)")
+    parser.add_argument("--output-json", default=".noetic/benchmark-matrix.json", help="Path to write JSON output")
+    parser.add_argument("--output-md", default=".noetic/benchmark-matrix.md", help="Path to write Markdown output")
     args = parser.parse_args()
 
     harnesses = [h.strip() for h in args.harnesses.split(",") if h.strip()]
     models_filter = [m.strip() for m in args.models.split(",")] if args.models else None
     workflows_filter = [w.strip() for w in args.workflows.split(",")] if args.workflows else None
 
-    results = run_benchmark(harnesses, models_filter, workflows_filter)
+    if not harnesses or set(harnesses) - HARNESS_MODELS.keys():
+        parser.error("Choose agy or claude")
+    workflows = workflows_filter or list(WORKFLOW_FIXTURES)
+    if set(workflows) - WORKFLOW_FIXTURES.keys():
+        parser.error("Unknown workflow")
+    if models_filter and set(models_filter) - {m for h in harnesses for m in HARNESS_MODELS[h]}:
+        parser.error("Model not in requested harness matrix")
+    for name in workflows:
+        fixture_request(name)
+    if not args.live:
+        print(f"Verified {len(workflows)} fixture schemas. No provider calls. Use --live to opt in.")
+        return
+    results = []
+    for _ in range(args.repeats):
+        results.extend(run_benchmark(harnesses, models_filter, workflows_filter))
+    if not results:
+        parser.error("No attempts. Check installed harnesses and requested models.")
     print_summary_table(results)
 
     # Save outputs
