@@ -57,8 +57,9 @@ def exercise(folder, action):
     if action == "start":
         print("Stop here. Inspect the saved note and restore the missing recovery step.")
         return
-    rule = note.read_text(encoding="utf-8").split("(Rule: ", 1)[-1].split(") [Tier", 1)[0]
-    parsed = parse_framework_note(note)
+    reviewed = note.read_text(encoding="utf-8")
+    rule = reviewed.split("(Rule: ", 1)[-1].split(") [Tier", 1)[0]
+    parsed = parse_framework_note(note, text=reviewed)
     rules = [h["operational_rule"] for h in parsed["directional_heuristics"]]
     if rules != [rule]:
         raise ValueError("Keep the original rule formatting.")
@@ -68,7 +69,7 @@ def exercise(folder, action):
     if input("Approve the edited exercise note? Type approve: ") != "approve":
         print("Still pending review")
         return
-    notes.set_status(note, "approved")
+    notes.set_status(note, "approved", reviewed_text=reviewed)
     run.finish("approved")
     print("Approved", SLUG)
 

@@ -119,10 +119,12 @@ def status_of(path: Path) -> str | None:
   return m.group(1) if m else None
 
 
-def set_status(path: Path, status: str, note: str = "") -> None:
+def set_status(path: Path, status: str, note: str = "", *, reviewed_text: str | None = None) -> None:
   if status not in STATUS_FLOW and status not in ADR_STATUS_FLOW:
     raise ValueError(f"status must be one of {STATUS_FLOW} or {ADR_STATUS_FLOW}")
   text = path.read_text(encoding="utf-8")
+  if reviewed_text is not None and text != reviewed_text:
+    raise ValueError("Note changed during review. Read it again before approval.")
   if not text.startswith("---"):
     raise ValueError(f"{path.name} has no frontmatter")
   end = text.index("\n---", 3)

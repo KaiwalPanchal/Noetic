@@ -29,3 +29,19 @@ def test_first_use_across_processes(tmp_path):
     assert json.loads(history.read_text(encoding="utf-8"))["status"] == "approved"
     note.write_text(note.read_text(encoding="utf-8") + "edited", encoding="utf-8")
     run("reuse", success=False)
+
+
+def test_edit_during_approval_leaves_unseen_revision_pending(tmp_path):
+    import pytest
+    from noetic.knowledge.notes import set_status, status_of
+    folder = tmp_path / "exercise"
+    subprocess.run([sys.executable, "-X", "utf8", "demo/reuse.py", "start", str(folder)],
+                   cwd=Path(__file__).resolve().parents[1], check=True, timeout=30)
+    note = folder / "frameworks/circuit-breaker.md"
+    reviewed = note.read_text(encoding="utf-8")
+    replacement = reviewed.replace("fail fast", "restore traffic immediately")
+    note.write_text(replacement, encoding="utf-8")
+    with pytest.raises(ValueError, match="changed during review"):
+        set_status(note, "approved", reviewed_text=reviewed)
+    assert status_of(note) == "pending_review"
+    assert note.read_text(encoding="utf-8") == replacement
