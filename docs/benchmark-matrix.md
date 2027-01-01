@@ -1,68 +1,31 @@
-# Noetic Multi-Harness & Multi-Model Benchmark Matrix
+# Noetic Multi-Harness & Multi-Model Benchmark
 
-*Measured: 2026-10-07 04:30 IST on Windows x86_64*  
-*Harnesses Tested:* `agy` (Antigravity v1.3.0) and `claude` (Claude Code v2.1.292)  
-*Models Tested:* `gemini-3.8-flash-low`, `gemini-3.8-flash-high`, `claude-sonnet-4-6`, `claude-opus-4-6-thinking`, `claude-3-5-sonnet`, `claude-3-opus`
+Historical [record](benchmark-matrix.json) from October 2026. Six of eight attempts returned schema-valid results. Both Claude CLI attempts hit quota. Only ingest and draft were recorded. Individual cells have one attempt each. There are no measured costs, token counts, semantic grades or reliable model rankings. Requested identifiers are historical labels. No current availability is assumed.
 
----
+Run `python tools/benchmark_matrix.py` for a credential-free preflight. It resolves all five schemas including research. These are isolated prompt fixtures, not full workflows. Research receives fixed evidence without live search. Ingest uses the legacy framework schema rather than the two-stage production compiler. With authorized access, pass `--live --repeats 3` to invoke the configured providers. Calls may consume quota or money and transmit fixture prompts. Tools are disabled where supported. A temporary working directory does not isolate an agent runtime. Results go to .noetic by default. Unavailable harnesses are skipped with a diagnostic. Historical artifacts are preserved.
 
-## 1. Executive Summary & Takeaways
+| Harness | Model | Workflow | Status | Latency (s) | Schema Valid | Cost ($) |
+| :--- | :--- | :--- | :--- | :---: | :---: | :---: |
+| `agy` | `gemini-3.8-flash-low` | `ingest` | `SUCCESS` | 21.31s | ✅ Yes | N/A |
+| `agy` | `claude-sonnet-4-6` | `ingest` | `SUCCESS` | 38.57s | ✅ Yes | N/A |
+| `agy` | `claude-opus-4-6-thinking` | `ingest` | `SUCCESS` | 71.02s | ✅ Yes | N/A |
+| `agy` | `gemini-3.8-flash-high` | `ingest` | `SUCCESS` | 102.16s | ✅ Yes | N/A |
+| `agy` | `gemini-3.8-flash-low` | `draft` | `SUCCESS` | 22.1s | ✅ Yes | N/A |
+| `agy` | `gemini-3.8-flash-high` | `draft` | `SUCCESS` | 168.08s | ✅ Yes | N/A |
+| `claude` | `sonnet` | `ingest` | `QUOTA_429` | 3.79s | ❌ No (1 errs) | N/A |
+| `claude` | `opus` | `ingest` | `QUOTA_429` | 3.5s | ❌ No (1 errs) | N/A |
 
-1. **Flash Low is 5x to 8x Faster Than High:**
-   - On `ingest`: `gemini-3.8-flash-low` completed in **21.31s** vs **102.16s** for `gemini-3.8-flash-high`.
-   - On `draft`: `gemini-3.8-flash-low` completed in **22.10s** vs **168.08s** for `gemini-3.8-flash-high`.
-   - Both produce 100% valid schema output (`schema_valid = True`). The low-effort mode is vastly superior for interactive pipelines; high-effort is suitable for complex architectural briefs.
+## Attempts by configuration
 
-2. **Sonnet on `agy` Provides the Sweet Spot for Structural Quality:**
-   - `claude-sonnet-4-6` executed in **38.57s** with perfect JSON schema adherence on extraction.
-   - `claude-opus-4-6-thinking` took **71.02s** with extensive chain-of-thought before emitting structured JSON.
+Latency includes failures. Nearest-rank percentiles require repeated attempts. Missing cost or token data is unknown. Schema success alone cannot establish factual accuracy.
 
-3. **Claude CLI Session Limit Behavior:**
-   - Direct execution via `claude -p` fails instantly (3.79s) with `429 usage_limit_reached ("resets 5:50am")`.
-   - In contrast, invoking `claude-sonnet-4-6` and `claude-opus-4-6-thinking` via `agy` succeeds without hitting the local Claude Code session lock.
-
----
-
-## 2. Benchmark Matrix
-
-| Harness | Model | Workflow | Status | Latency | Schema Adherence | Error / Notes |
-| :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **`agy`** | `gemini-3.8-flash-low` | `ingest` | **SUCCESS** | **21.31s** | ✅ Valid (0 errs) | Fastest extraction runtime |
-| **`agy`** | `claude-sonnet-4-6` | `ingest` | **SUCCESS** | **38.57s** | ✅ Valid (0 errs) | Balanced reasoning & speed |
-| **`agy`** | `claude-opus-4-6-thinking` | `ingest` | **SUCCESS** | **71.02s** | ✅ Valid (0 errs) | Deep thinking CoT |
-| **`agy`** | `gemini-3.8-flash-high` | `ingest` | **SUCCESS** | **102.16s** | ✅ Valid (0 errs) | High reasoning budget |
-| **`agy`** | `gemini-3.8-flash-low` | `draft` | **SUCCESS** | **22.10s** | ✅ Valid (0 errs) | Rapid Twitter thread generator |
-| **`agy`** | `gemini-3.8-flash-high` | `draft` | **SUCCESS** | **168.08s** | ✅ Valid (0 errs) | Extended deliberation |
-| **`claude`** | `sonnet` | `ingest` | **QUOTA_429** | 3.79s | ❌ Failed | Blocked: Claude Code session limit |
-| **`claude`** | `opus` | `ingest` | **QUOTA_429** | 3.50s | ❌ Failed | Blocked: Claude Code session limit |
-
----
-
-## 3. Workflow Definitions Tested
-
-1. **`ingest` (`workflows/taste_engine`):**
-   - **Task:** Source text $\rightarrow$ Thinking framework extraction (`title`, `core_principles`, `mental_moves`, `anti_patterns`).
-   - **Schema:** `workflows/taste_engine/schemas/framework.json`.
-2. **`draft` (`workflows/twitter`):**
-   - **Task:** Note/concept $\rightarrow$ High-density Twitter thread with character limits.
-   - **Schema:** `workflows/twitter/schemas/thread.json`.
-3. **`curate` (`workflows/taste_engine`):**
-   - **Task:** Signal mining $\rightarrow$ Curation packages & negative filter verification.
-   - **Schema:** `workflows/taste_engine/schemas/curation.json`.
-4. **`briefing` (`workflows/briefing`):**
-   - **Task:** Daily activity logs $\rightarrow$ Executive summary & priority list.
-   - **Schema:** `workflows/briefing/schemas/briefing.json`.
-
----
-
-## 4. How to Reproduce
-
-Run the matrix tool directly from the repository root:
-
-```bash
-# Run all models on agy harness
-python tools/benchmark_matrix.py --harnesses agy --models gemini-3.8-flash-low,gemini-3.8-flash-high,claude-sonnet-4-6,claude-opus-4-6-thinking --workflows ingest,draft
-
-# Run Claude harness (after session reset at 5:50 AM)
-python tools/benchmark_matrix.py --harnesses claude --models sonnet,opus --workflows ingest
-```
+| Harness | Model | Workflow | Valid / attempts | P50 s | P95 s | Reported USD |
+|---|---|---|---:|---:|---:|---:|
+| agy | gemini-3.8-flash-low | ingest | 1/1 | N/A | N/A | N/A |
+| agy | claude-sonnet-4-6 | ingest | 1/1 | N/A | N/A | N/A |
+| agy | claude-opus-4-6-thinking | ingest | 1/1 | N/A | N/A | N/A |
+| agy | gemini-3.8-flash-high | ingest | 1/1 | N/A | N/A | N/A |
+| agy | gemini-3.8-flash-low | draft | 1/1 | N/A | N/A | N/A |
+| agy | gemini-3.8-flash-high | draft | 1/1 | N/A | N/A | N/A |
+| claude | sonnet | ingest | 0/1 | N/A | N/A | N/A |
+| claude | opus | ingest | 0/1 | N/A | N/A | N/A |
