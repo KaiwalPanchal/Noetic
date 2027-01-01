@@ -6,12 +6,9 @@
 [![Security](https://img.shields.io/badge/security-AST%20denylist%20(not%20a%20sandbox)-orange.svg)](docs/threat-model.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Turn what you read into how you work.**
+Noetic helps engineers turn source material into reusable Markdown decision rules. A model proposes the note. You review it before using it in a later decision. Files live in your vault. Configured external agents can receive source text and context.
 
-**In plain words:** You give it a book, a website, or a research paper. It extracts *how that author thinks* and stores it as a reusable, executable framework. Later, you ask it to apply that framework to produce a site-replication build brief for your coding agent ("build it like that site, but mine"), or think through a complex architectural decision. It lives inside your notes app, never posts anything automatically, and keeps your data strictly on your local machine.
-
-An open-source agent harness and taste engine for your second brain (Obsidian or any markdown vault).
-
+**Is saving a rule worth it?** [Compare the actual answers](docs/decision-study.md) from a local model given no reference, raw code, one saved rule or two stacked rules. The recovery case shows why a run ID alone cannot tell you whether cached work is fresh.
 
 > **Names, to avoid confusion.** The repo and project are **Noetic** (https://github.com/KaiwalPanchal/Noetic; locally the folder may be called `noetic`). The installable Python package is **`noetic-cli`** (it provides the `noetic` and `noetic-mcp` commands). The importable modules are **`noetic`** (the core) and **`workflows`** (self-contained products such as `taste_engine` and `twitter`). "Taste Engine" is the name of the vault-side system the package installs.
 
@@ -269,7 +266,7 @@ noetic doctor                                                    # verify instal
 noetic run ingest "Make it stick.md"                             # 2-step cached cognitive compilation
 noetic run replicate linear-ui local-first-sync https://linear.app --goal "board" --build ../my-site
 noetic run spar ./rfcs/realtime-sync.md                          # Mode B adversarial architectural audit
-noetic abc-eval                                                  # run A/B/C eval (baseline vs 1 vs stacked)
+noetic abc-eval                                                  # synthetic template smoke check only
 noetic approve "<file>"                                          # human approval gate & hash seal
 noetic run status | resume <run-id>                              # resume without paying API re-compute
 ```

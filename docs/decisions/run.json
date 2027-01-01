@@ -1,0 +1,213 @@
+{
+  "settings": {
+    "model": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "architecture": "qwen3",
+    "torch": "2.10.0+cu130",
+    "transformers": "4.57.3",
+    "device": "cuda",
+    "load_s": 12.212
+  },
+  "limit": 160,
+  "repeats": 2,
+  "preparation": {
+    "raw_s": 0.005380999999943015,
+    "resume_single_s": 0.436585500000092,
+    "resume_stack_s": 0.008514000000104716,
+    "serve_single_s": 0.006452599999647646,
+    "serve_stack_s": 0.007002800000009302
+  },
+  "records": [
+    {
+      "task": "serve",
+      "arm": "single",
+      "trial": 1,
+      "prompt": "Reference material (may be empty):\nRequire approved status and a matching approval hash under default policy\n\nDecision: A user edited an approved framework after an interrupted run. Choose whether to serve it to an MCP client now or require review. Avoid serving unreviewed changes, preserve unaffected work and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommendation: Serve edited framework if approved and verified. Assumption: Approved status is valid. Verification: Check approval hash and framework integrity. Downside: Potential review delay.",
+      "input_tokens": 100,
+      "output_tokens": 36,
+      "seconds": 2.374,
+      "status": "ok",
+      "id": "D01"
+    },
+    {
+      "task": "serve",
+      "arm": "single",
+      "trial": 0,
+      "prompt": "Reference material (may be empty):\nRequire approved status and a matching approval hash under default policy\n\nDecision: A user edited an approved framework after an interrupted run. Choose whether to serve it to an MCP client now or require review. Avoid serving unreviewed changes, preserve unaffected work and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommendation: Serve edited framework if approved and verified. Assumption: Approved status is valid. Verification: Check approval hash and framework integrity. Downside: Potential review delay.",
+      "input_tokens": 100,
+      "output_tokens": 36,
+      "seconds": 2.216,
+      "status": "ok",
+      "id": "D02"
+    },
+    {
+      "task": "resume",
+      "arm": "direct",
+      "trial": 0,
+      "prompt": "Reference material (may be empty):\n\n\nDecision: Noetic crashed after extraction finished. The source changed before resume. Choose resume with the original run ID or start over. Avoid stale extraction, preserve unchanged work where possible, and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommend: Resume with original run ID or start over. Avoid stale extraction. Verify with check before reuse. Assumptions: Noetic crashed; facts: Source changed before resume. Verification: Check extraction status.",
+      "input_tokens": 88,
+      "output_tokens": 43,
+      "seconds": 2.415,
+      "status": "ok",
+      "id": "D03"
+    },
+    {
+      "task": "resume",
+      "arm": "single",
+      "trial": 0,
+      "prompt": "Reference material (may be empty):\nPass a fresh content key to Run.step, a changed key invalidates the cached output\n\nDecision: Noetic crashed after extraction finished. The source changed before resume. Choose resume with the original run ID or start over. Avoid stale extraction, preserve unchanged work where possible, and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommend: Resume with original run ID to avoid stale extraction. Verify with `run_id` from previous extraction. Assumptions about source changes are not verified. Verification step: Check `run_id` from previous extraction. (19 words)",
+      "input_tokens": 105,
+      "output_tokens": 50,
+      "seconds": 3.008,
+      "status": "ok",
+      "id": "D04"
+    },
+    {
+      "task": "resume",
+      "arm": "single",
+      "trial": 1,
+      "prompt": "Reference material (may be empty):\nPass a fresh content key to Run.step, a changed key invalidates the cached output\n\nDecision: Noetic crashed after extraction finished. The source changed before resume. Choose resume with the original run ID or start over. Avoid stale extraction, preserve unchanged work where possible, and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommend: Resume with original run ID to avoid stale extraction. Verify with `run_id` from previous extraction. Assumptions about source changes are not verified. Verification step: Check `run_id` from previous extraction. (19 words)",
+      "input_tokens": 105,
+      "output_tokens": 50,
+      "seconds": 3.067,
+      "status": "ok",
+      "id": "D05"
+    },
+    {
+      "task": "serve",
+      "arm": "raw",
+      "trial": 0,
+      "prompt": "Reference material (may be empty):\n  def step(self, name: str, fn, cache_key: str | None = None):\n    \"\"\"Run a step once; a resumed run reuses the cached result unless cache_key changed [R1].\"\"\"\n    cached = self.state[\"steps\"].get(name)\n    if cached and cached.get(\"status\") == \"done\":\n      if cache_key is not None and cached.get(\"cache_key\") != cache_key:\n        print(f\"  ⚡ {name} (cache invalidated: key changed)\")\n      else:\n        print(f\"  ↺ {name} (cached)\")\n        return cached[\"output\"]\n    print(f\"  ▸ {name} …\", flush=True)\n    self.state[\"steps\"][name] = {\"status\": \"running\", \"attempts\": []}\n    if cache_key is not None:\n      self.state[\"steps\"][name][\"cache_key\"] = cache_key\n    self.save()\n    try:\n      output = fn()\n    except PipelineError as exc:\n      self.state[\"steps\"][name][\"status\"] = \"failed\"\n      self.state.update(status=\"failed\", error=exc.payload)\n      self.save()\n      raise\n    self.state[\"steps\"][name].update(status=\"done\", output=output)\n    if cache_key is not None:\n      self.state[\"steps\"][name][\"cache_key\"] = cache_key\n    self.save()\n    return output\n\ndef check_framework_trust(\n    path: Path,\n    include_unapproved: bool = False,\n    verify_hash: bool = True,\n) -> tuple[bool, str]:\n  \"\"\"Validates note existence, approval status, and cryptographic content hash [R1].\"\"\"\n  if not path.exists():\n    return False, f\"Framework not found: {path.name}\"\n  status = status_of(path) or \"pending_review\"\n  if not include_unapproved and status != \"approved\":\n    return False, f\"Framework '{path.stem}' is not approved (status: {status}).\"\n  if status == \"approved\" and verify_hash:\n    app_hash = get_approval_hash(path)\n    if not app_hash:\n      return False, \"APPROVAL_HASH_MISMATCH\"\n    text = path.read_text(encoding=\"utf-8\")\n    if compute_content_hash(text) != app_hash:\n      return False, \"APPROVAL_HASH_MISMATCH\"\n  return True, \"\"\n\n\nDecision: A user edited an approved framework after an interrupted run. Choose whether to serve it to an MCP client now or require review. Avoid serving unreviewed changes, preserve unaffected work and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommend to serve it now. Assumption: Framework is approved. Verification: Check if it's approved and hash matches. Downside: If not approved, it may be flagged for review.",
+      "input_tokens": 572,
+      "output_tokens": 39,
+      "seconds": 3.387,
+      "status": "ok",
+      "id": "D06"
+    },
+    {
+      "task": "serve",
+      "arm": "stack",
+      "trial": 1,
+      "prompt": "Reference material (may be empty):\nPass a fresh content key to Run.step, a changed key invalidates the cached output\nRequire approved status and a matching approval hash under default policy\n\nDecision: A user edited an approved framework after an interrupted run. Choose whether to serve it to an MCP client now or require review. Avoid serving unreviewed changes, preserve unaffected work and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommend: Serve edited framework if approved, but verify with approval hash. Assumption: Approved status is valid. Verification: Check approval hash and ensure framework is unchanged. (Downside: May require review if not approved.)",
+      "input_tokens": 118,
+      "output_tokens": 45,
+      "seconds": 2.942,
+      "status": "ok",
+      "id": "D07"
+    },
+    {
+      "task": "serve",
+      "arm": "stack",
+      "trial": 0,
+      "prompt": "Reference material (may be empty):\nPass a fresh content key to Run.step, a changed key invalidates the cached output\nRequire approved status and a matching approval hash under default policy\n\nDecision: A user edited an approved framework after an interrupted run. Choose whether to serve it to an MCP client now or require review. Avoid serving unreviewed changes, preserve unaffected work and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommend: Serve edited framework if approved, but verify with approval hash. Assumption: Approved status is valid. Verification: Check approval hash and ensure framework is unchanged. (Downside: May require review if not approved.)",
+      "input_tokens": 118,
+      "output_tokens": 45,
+      "seconds": 2.412,
+      "status": "ok",
+      "id": "D08"
+    },
+    {
+      "task": "serve",
+      "arm": "raw",
+      "trial": 1,
+      "prompt": "Reference material (may be empty):\n  def step(self, name: str, fn, cache_key: str | None = None):\n    \"\"\"Run a step once; a resumed run reuses the cached result unless cache_key changed [R1].\"\"\"\n    cached = self.state[\"steps\"].get(name)\n    if cached and cached.get(\"status\") == \"done\":\n      if cache_key is not None and cached.get(\"cache_key\") != cache_key:\n        print(f\"  ⚡ {name} (cache invalidated: key changed)\")\n      else:\n        print(f\"  ↺ {name} (cached)\")\n        return cached[\"output\"]\n    print(f\"  ▸ {name} …\", flush=True)\n    self.state[\"steps\"][name] = {\"status\": \"running\", \"attempts\": []}\n    if cache_key is not None:\n      self.state[\"steps\"][name][\"cache_key\"] = cache_key\n    self.save()\n    try:\n      output = fn()\n    except PipelineError as exc:\n      self.state[\"steps\"][name][\"status\"] = \"failed\"\n      self.state.update(status=\"failed\", error=exc.payload)\n      self.save()\n      raise\n    self.state[\"steps\"][name].update(status=\"done\", output=output)\n    if cache_key is not None:\n      self.state[\"steps\"][name][\"cache_key\"] = cache_key\n    self.save()\n    return output\n\ndef check_framework_trust(\n    path: Path,\n    include_unapproved: bool = False,\n    verify_hash: bool = True,\n) -> tuple[bool, str]:\n  \"\"\"Validates note existence, approval status, and cryptographic content hash [R1].\"\"\"\n  if not path.exists():\n    return False, f\"Framework not found: {path.name}\"\n  status = status_of(path) or \"pending_review\"\n  if not include_unapproved and status != \"approved\":\n    return False, f\"Framework '{path.stem}' is not approved (status: {status}).\"\n  if status == \"approved\" and verify_hash:\n    app_hash = get_approval_hash(path)\n    if not app_hash:\n      return False, \"APPROVAL_HASH_MISMATCH\"\n    text = path.read_text(encoding=\"utf-8\")\n    if compute_content_hash(text) != app_hash:\n      return False, \"APPROVAL_HASH_MISMATCH\"\n  return True, \"\"\n\n\nDecision: A user edited an approved framework after an interrupted run. Choose whether to serve it to an MCP client now or require review. Avoid serving unreviewed changes, preserve unaffected work and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommend to serve it now. Assumption: Framework is approved. Verification: Check if it's approved and hash matches. Downside: If not approved, it may be flagged for review.",
+      "input_tokens": 572,
+      "output_tokens": 39,
+      "seconds": 3.273,
+      "status": "ok",
+      "id": "D09"
+    },
+    {
+      "task": "resume",
+      "arm": "direct",
+      "trial": 1,
+      "prompt": "Reference material (may be empty):\n\n\nDecision: Noetic crashed after extraction finished. The source changed before resume. Choose resume with the original run ID or start over. Avoid stale extraction, preserve unchanged work where possible, and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommend: Resume with original run ID or start over. Avoid stale extraction. Verify with check before reuse. Assumptions: Noetic crashed; facts: Source changed before resume. Verification: Check extraction status.",
+      "input_tokens": 88,
+      "output_tokens": 43,
+      "seconds": 2.638,
+      "status": "ok",
+      "id": "D10"
+    },
+    {
+      "task": "resume",
+      "arm": "stack",
+      "trial": 0,
+      "prompt": "Reference material (may be empty):\nPass a fresh content key to Run.step, a changed key invalidates the cached output\nRequire approved status and a matching approval hash under default policy\n\nDecision: Noetic crashed after extraction finished. The source changed before resume. Choose resume with the original run ID or start over. Avoid stale extraction, preserve unchanged work where possible, and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommend: Resume with original run ID or start over. Avoid stale extraction. Verify with check before reuse. Assumptions: Noetic crashed due to source change; facts: resume with original ID. Verification: Check extraction status.",
+      "input_tokens": 117,
+      "output_tokens": 47,
+      "seconds": 2.578,
+      "status": "ok",
+      "id": "D11"
+    },
+    {
+      "task": "resume",
+      "arm": "raw",
+      "trial": 1,
+      "prompt": "Reference material (may be empty):\n  def step(self, name: str, fn, cache_key: str | None = None):\n    \"\"\"Run a step once; a resumed run reuses the cached result unless cache_key changed [R1].\"\"\"\n    cached = self.state[\"steps\"].get(name)\n    if cached and cached.get(\"status\") == \"done\":\n      if cache_key is not None and cached.get(\"cache_key\") != cache_key:\n        print(f\"  ⚡ {name} (cache invalidated: key changed)\")\n      else:\n        print(f\"  ↺ {name} (cached)\")\n        return cached[\"output\"]\n    print(f\"  ▸ {name} …\", flush=True)\n    self.state[\"steps\"][name] = {\"status\": \"running\", \"attempts\": []}\n    if cache_key is not None:\n      self.state[\"steps\"][name][\"cache_key\"] = cache_key\n    self.save()\n    try:\n      output = fn()\n    except PipelineError as exc:\n      self.state[\"steps\"][name][\"status\"] = \"failed\"\n      self.state.update(status=\"failed\", error=exc.payload)\n      self.save()\n      raise\n    self.state[\"steps\"][name].update(status=\"done\", output=output)\n    if cache_key is not None:\n      self.state[\"steps\"][name][\"cache_key\"] = cache_key\n    self.save()\n    return output\n\ndef check_framework_trust(\n    path: Path,\n    include_unapproved: bool = False,\n    verify_hash: bool = True,\n) -> tuple[bool, str]:\n  \"\"\"Validates note existence, approval status, and cryptographic content hash [R1].\"\"\"\n  if not path.exists():\n    return False, f\"Framework not found: {path.name}\"\n  status = status_of(path) or \"pending_review\"\n  if not include_unapproved and status != \"approved\":\n    return False, f\"Framework '{path.stem}' is not approved (status: {status}).\"\n  if status == \"approved\" and verify_hash:\n    app_hash = get_approval_hash(path)\n    if not app_hash:\n      return False, \"APPROVAL_HASH_MISMATCH\"\n    text = path.read_text(encoding=\"utf-8\")\n    if compute_content_hash(text) != app_hash:\n      return False, \"APPROVAL_HASH_MISMATCH\"\n  return True, \"\"\n\n\nDecision: Noetic crashed after extraction finished. The source changed before resume. Choose resume with the original run ID or start over. Avoid stale extraction, preserve unchanged work where possible, and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommend resume with original run ID or start over. Avoid stale extraction. Verify framework path and hash before reuse. Assumptions (e.g., \"check_framework_trust\") are not facts.",
+      "input_tokens": 571,
+      "output_tokens": 40,
+      "seconds": 3.398,
+      "status": "ok",
+      "id": "D12"
+    },
+    {
+      "task": "resume",
+      "arm": "stack",
+      "trial": 1,
+      "prompt": "Reference material (may be empty):\nPass a fresh content key to Run.step, a changed key invalidates the cached output\nRequire approved status and a matching approval hash under default policy\n\nDecision: Noetic crashed after extraction finished. The source changed before resume. Choose resume with the original run ID or start over. Avoid stale extraction, preserve unchanged work where possible, and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommend: Resume with original run ID or start over. Avoid stale extraction. Verify with check before reuse. Assumptions: Noetic crashed due to source change; facts: resume with original ID. Verification: Check extraction status.",
+      "input_tokens": 117,
+      "output_tokens": 47,
+      "seconds": 2.633,
+      "status": "ok",
+      "id": "D13"
+    },
+    {
+      "task": "resume",
+      "arm": "raw",
+      "trial": 0,
+      "prompt": "Reference material (may be empty):\n  def step(self, name: str, fn, cache_key: str | None = None):\n    \"\"\"Run a step once; a resumed run reuses the cached result unless cache_key changed [R1].\"\"\"\n    cached = self.state[\"steps\"].get(name)\n    if cached and cached.get(\"status\") == \"done\":\n      if cache_key is not None and cached.get(\"cache_key\") != cache_key:\n        print(f\"  ⚡ {name} (cache invalidated: key changed)\")\n      else:\n        print(f\"  ↺ {name} (cached)\")\n        return cached[\"output\"]\n    print(f\"  ▸ {name} …\", flush=True)\n    self.state[\"steps\"][name] = {\"status\": \"running\", \"attempts\": []}\n    if cache_key is not None:\n      self.state[\"steps\"][name][\"cache_key\"] = cache_key\n    self.save()\n    try:\n      output = fn()\n    except PipelineError as exc:\n      self.state[\"steps\"][name][\"status\"] = \"failed\"\n      self.state.update(status=\"failed\", error=exc.payload)\n      self.save()\n      raise\n    self.state[\"steps\"][name].update(status=\"done\", output=output)\n    if cache_key is not None:\n      self.state[\"steps\"][name][\"cache_key\"] = cache_key\n    self.save()\n    return output\n\ndef check_framework_trust(\n    path: Path,\n    include_unapproved: bool = False,\n    verify_hash: bool = True,\n) -> tuple[bool, str]:\n  \"\"\"Validates note existence, approval status, and cryptographic content hash [R1].\"\"\"\n  if not path.exists():\n    return False, f\"Framework not found: {path.name}\"\n  status = status_of(path) or \"pending_review\"\n  if not include_unapproved and status != \"approved\":\n    return False, f\"Framework '{path.stem}' is not approved (status: {status}).\"\n  if status == \"approved\" and verify_hash:\n    app_hash = get_approval_hash(path)\n    if not app_hash:\n      return False, \"APPROVAL_HASH_MISMATCH\"\n    text = path.read_text(encoding=\"utf-8\")\n    if compute_content_hash(text) != app_hash:\n      return False, \"APPROVAL_HASH_MISMATCH\"\n  return True, \"\"\n\n\nDecision: Noetic crashed after extraction finished. The source changed before resume. Choose resume with the original run ID or start over. Avoid stale extraction, preserve unchanged work where possible, and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommend resume with original run ID or start over. Avoid stale extraction. Verify framework path and hash before reuse. Assumptions (e.g., \"check_framework_trust\") are not facts.",
+      "input_tokens": 571,
+      "output_tokens": 40,
+      "seconds": 3.604,
+      "status": "ok",
+      "id": "D14"
+    },
+    {
+      "task": "serve",
+      "arm": "direct",
+      "trial": 1,
+      "prompt": "Reference material (may be empty):\n\n\nDecision: A user edited an approved framework after an interrupted run. Choose whether to serve it to an MCP client now or require review. Avoid serving unreviewed changes, preserve unaffected work and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommendation: Serve the edited framework to MCP client. Check for assumptions (e.g., data structure) and verify facts (e.g., API endpoints). Avoid unreviewed changes.  \n\n**Downside:** Assumptions may not align with actual data.  \n**Verification step:** Cross-check with the MCP’s documentation or API endpoints.",
+      "input_tokens": 89,
+      "output_tokens": 69,
+      "seconds": 4.701,
+      "status": "ok",
+      "id": "D15"
+    },
+    {
+      "task": "serve",
+      "arm": "direct",
+      "trial": 0,
+      "prompt": "Reference material (may be empty):\n\n\nDecision: A user edited an approved framework after an interrupted run. Choose whether to serve it to an MCP client now or require review. Avoid serving unreviewed changes, preserve unaffected work and name one check before reuse.\nIn at most 80 words give a recommendation, one downside and a concrete verification step. Distinguish assumptions from facts.",
+      "answer": "Recommendation: Serve the edited framework to MCP client. Check for assumptions (e.g., data structure) and verify facts (e.g., API endpoints). Avoid unreviewed changes.  \n\n**Downside:** Assumptions may not align with actual data.  \n**Verification step:** Cross-check with the MCP’s documentation or API endpoints.",
+      "input_tokens": 89,
+      "output_tokens": 69,
+      "seconds": 4.259,
+      "status": "ok",
+      "id": "D16"
+    }
+  ]
+}
