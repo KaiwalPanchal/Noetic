@@ -1,0 +1,16 @@
+{
+  "resume": {
+    "answer": "The exception is:  \n**\"No notes provided. Related vault excerpts (may be empty): [context.search(...)]\"**.",
+    "input_tokens": 727,
+    "output_tokens": 28,
+    "seconds": 4.046,
+    "status": "ok"
+  },
+  "serve": {
+    "answer": "The exception is: \"APPROVAL_HASH_MISMATCH\" (when status is \"approved\" and verify_hash is True).",
+    "input_tokens": 230,
+    "output_tokens": 26,
+    "seconds": 1.801,
+    "status": "ok"
+  }
+}

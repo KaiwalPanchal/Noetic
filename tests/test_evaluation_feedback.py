@@ -481,9 +481,10 @@ status: approved
       for r in stored_contradictions
   )
 
-def test_published_decision_packet_is_complete_and_blinded(tmp_path):
+@pytest.mark.parametrize("study", ["decisions", "matched"])
+def test_published_decision_packet_is_complete_and_blinded(tmp_path, study):
   from tools.score_decisions import summarize
-  directory = Path(__file__).resolve().parents[1] / "docs" / "decisions"
+  directory = Path(__file__).resolve().parents[1] / "docs" / study
   run = json.loads((directory / "run.json").read_text(encoding="utf-8"))
   blind = json.loads((directory / "blind.json").read_text(encoding="utf-8"))
   assert blind == [{k: r[k] for k in ("id", "task", "answer", "status")} for r in run["records"]]
