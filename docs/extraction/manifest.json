@@ -1,0 +1,490 @@
+{
+  "version": 1,
+  "archives": {
+    "inaugural": "b3b2cb7bd82697b58ff79c75af20ab963810d191a8c3d1f7c240f98e5d27a895",
+    "gutenberg": "2d3c3ab548c653944310f37f536443ec85d0a0ad855fcae217a0c9efdce2d611"
+  },
+  "review": "pending",
+  "cases": [
+    {
+      "family": "edgeworth-parents",
+      "genre": "fiction",
+      "member": "gutenberg/edgeworth-parents.txt",
+      "start": 66130,
+      "words": 112,
+      "sha256": "b498e174333253599f9c7dc3de94ce2b1bd430f00acfd1b1fff32935214e7375",
+      "split": "comparison",
+      "id": "E01"
+    },
+    {
+      "family": "1877-Hayes",
+      "genre": "address",
+      "member": "inaugural/1877-Hayes.txt",
+      "start": 698,
+      "words": 112,
+      "sha256": "e57604b214779773d666904a2c08614a33e009f03c717efc97f70a25fd234b3d",
+      "split": "comparison",
+      "id": "E02"
+    },
+    {
+      "family": "carroll-alice",
+      "genre": "fiction",
+      "member": "gutenberg/carroll-alice.txt",
+      "start": 15507,
+      "words": 192,
+      "sha256": "4c65da05f40118fd7ce8a60cde1fc4155bddbf8523666541a936b20559bdea00",
+      "split": "comparison",
+      "id": "E03"
+    },
+    {
+      "family": "shakespeare-hamlet",
+      "genre": "drama",
+      "member": "gutenberg/shakespeare-hamlet.txt",
+      "start": 11544,
+      "words": 112,
+      "sha256": "046c8a0210adfe5e65ee37b43d586a6aa7ac417a35203b0b44057cb9ce22665d",
+      "split": "comparison",
+      "id": "E04"
+    },
+    {
+      "family": "carroll-alice",
+      "genre": "fiction",
+      "member": "gutenberg/carroll-alice.txt",
+      "start": 20815,
+      "words": 512,
+      "sha256": "d65dfffcc170bea260d5a57d2b92aed2a25ca291cf8179954f097334796c5035",
+      "split": "comparison",
+      "id": "E05"
+    },
+    {
+      "family": "1789-Washington",
+      "genre": "address",
+      "member": "inaugural/1789-Washington.txt",
+      "start": 274,
+      "words": 112,
+      "sha256": "7cb8d69e0c3e5014801ae7fe727a245844d1a95a25b8d3d29a068834fb5f1bbc",
+      "split": "development",
+      "id": "E06"
+    },
+    {
+      "family": "shakespeare-hamlet",
+      "genre": "drama",
+      "member": "gutenberg/shakespeare-hamlet.txt",
+      "start": 5748,
+      "words": 48,
+      "sha256": "c85f293db122725f3d4c4c0d2fb49e3af70d504227d0added751d2bbbd88774a",
+      "split": "comparison",
+      "id": "E07"
+    },
+    {
+      "family": "melville-moby_dick",
+      "genre": "fiction",
+      "member": "gutenberg/melville-moby_dick.txt",
+      "start": 126859,
+      "words": 192,
+      "sha256": "b1f616be037fa75363c0d8783776c98d6c59d990bd1bf7d857e7f53aaded8fed",
+      "split": "comparison",
+      "id": "E08"
+    },
+    {
+      "family": "1789-Washington",
+      "genre": "address",
+      "member": "inaugural/1789-Washington.txt",
+      "start": 113,
+      "words": 48,
+      "sha256": "804655ee6bdcfe6841bcd4cf90ebab9aa4bca1a7a3ef3eaeb8f50b98abd2ca8d",
+      "split": "development",
+      "id": "E09"
+    },
+    {
+      "family": "1789-Washington",
+      "genre": "address",
+      "member": "inaugural/1789-Washington.txt",
+      "start": 500,
+      "words": 192,
+      "sha256": "a026cf168c54d173da6c64b66cc7f2158ffa361f47aa44e7688068ceae91cea9",
+      "split": "development",
+      "id": "E10"
+    },
+    {
+      "family": "1877-Hayes",
+      "genre": "address",
+      "member": "inaugural/1877-Hayes.txt",
+      "start": 1652,
+      "words": 512,
+      "sha256": "25a42f4c5cd86b138c3f6fbfdf3f473c15e1887c00ce53a4bac7f58a8677e2e4",
+      "split": "comparison",
+      "id": "E11"
+    },
+    {
+      "family": "1797-Adams",
+      "genre": "address",
+      "member": "inaugural/1797-Adams.txt",
+      "start": 291,
+      "words": 48,
+      "sha256": "1df2157ffa9adb9b5dcfb00c8862b5c2a4e127c41288d20bf7371d842c9dcc06",
+      "split": "comparison",
+      "id": "E12"
+    },
+    {
+      "family": "austen-emma",
+      "genre": "fiction",
+      "member": "gutenberg/austen-emma.txt",
+      "start": 31460,
+      "words": 48,
+      "sha256": "44855b0c79e12882913f22fc899ae11319c7ef252a282ff7bf1f352c82db81f7",
+      "split": "development",
+      "id": "E13"
+    },
+    {
+      "family": "1801-Jefferson",
+      "genre": "address",
+      "member": "inaugural/1801-Jefferson.txt",
+      "start": 1044,
+      "words": 512,
+      "sha256": "0de754256fd9e07c359f0c740b7d96719f993e97cc3a1089dbcdd25d0b128459",
+      "split": "comparison",
+      "id": "E14"
+    },
+    {
+      "family": "1877-Hayes",
+      "genre": "address",
+      "member": "inaugural/1877-Hayes.txt",
+      "start": 1135,
+      "words": 192,
+      "sha256": "f0b4fd53cfee4c1f6306f947dc924c04218835a16818803aa4c995b4cd36be10",
+      "split": "comparison",
+      "id": "E15"
+    },
+    {
+      "family": "1817-Monroe",
+      "genre": "address",
+      "member": "inaugural/1817-Monroe.txt",
+      "start": 1051,
+      "words": 112,
+      "sha256": "38ed2d3ad5f66a61d5a96caa72d45a8ac382e3d4e28d9ce9338186184da37943",
+      "split": "comparison",
+      "id": "E16"
+    },
+    {
+      "family": "1809-Madison",
+      "genre": "address",
+      "member": "inaugural/1809-Madison.txt",
+      "start": 62,
+      "words": 48,
+      "sha256": "d3e8262e023b55865f490a74e7a2726aad86765dc3fe9cb971116da7bbee9072",
+      "split": "development",
+      "id": "E17"
+    },
+    {
+      "family": "austen-emma",
+      "genre": "fiction",
+      "member": "gutenberg/austen-emma.txt",
+      "start": 62969,
+      "words": 112,
+      "sha256": "cb410d7f1e8e415c2191948e469eaea9a08c6c20f5aeacec8d749bf90e3bef89",
+      "split": "development",
+      "id": "E18"
+    },
+    {
+      "family": "edgeworth-parents",
+      "genre": "fiction",
+      "member": "gutenberg/edgeworth-parents.txt",
+      "start": 33041,
+      "words": 48,
+      "sha256": "89cb1b78cff2998d86409c8347140ed50ad0c4cf48e9ede86cb56f3e684d3307",
+      "split": "comparison",
+      "id": "E19"
+    },
+    {
+      "family": "1809-Madison",
+      "genre": "address",
+      "member": "inaugural/1809-Madison.txt",
+      "start": 347,
+      "words": 192,
+      "sha256": "9d00176172ed10dd83a9733213750fcf370af91175b595e4912509a58a2b4d3e",
+      "split": "development",
+      "id": "E20"
+    },
+    {
+      "family": "1809-Madison",
+      "genre": "address",
+      "member": "inaugural/1809-Madison.txt",
+      "start": 602,
+      "words": 512,
+      "sha256": "e26425fd34ceed9d6624df08564eea704f8b7b1a19bf0fd9922d96dfa534f24b",
+      "split": "development",
+      "id": "E21"
+    },
+    {
+      "family": "melville-moby_dick",
+      "genre": "fiction",
+      "member": "gutenberg/melville-moby_dick.txt",
+      "start": 84514,
+      "words": 112,
+      "sha256": "c5c0b54a0aec67d50de2aad16c125809f2c81693451ba4f390c3542bbb6f54b4",
+      "split": "comparison",
+      "id": "E22"
+    },
+    {
+      "family": "1861-Lincoln",
+      "genre": "address",
+      "member": "inaugural/1861-Lincoln.txt",
+      "start": 2572,
+      "words": 512,
+      "sha256": "bc051424dcab995c1b1ee90b5ffe0d9cca5851df6831600ffab1cecdad6e8f1d",
+      "split": "comparison",
+      "id": "E23"
+    },
+    {
+      "family": "carroll-alice",
+      "genre": "fiction",
+      "member": "gutenberg/carroll-alice.txt",
+      "start": 5115,
+      "words": 48,
+      "sha256": "b769d3358314042dd0cbbec72f3569b783081e096f3f540534a2113d17007d01",
+      "split": "comparison",
+      "id": "E24"
+    },
+    {
+      "family": "1817-Monroe",
+      "genre": "address",
+      "member": "inaugural/1817-Monroe.txt",
+      "start": 501,
+      "words": 48,
+      "sha256": "991c374459879ad5dadae59a37f91907f48cdd6cff90a0a0fbb8494cc0d6576d",
+      "split": "comparison",
+      "id": "E25"
+    },
+    {
+      "family": "1861-Lincoln",
+      "genre": "address",
+      "member": "inaugural/1861-Lincoln.txt",
+      "start": 555,
+      "words": 48,
+      "sha256": "9800ecb1ebdbe8d0007d8273b79813866a2a43bf20615b811ce2037799c2fc0c",
+      "split": "comparison",
+      "id": "E26"
+    },
+    {
+      "family": "edgeworth-parents",
+      "genre": "fiction",
+      "member": "gutenberg/edgeworth-parents.txt",
+      "start": 99283,
+      "words": 192,
+      "sha256": "24684c0ec42ddeaae160128b5dcb37503cd3817ff721b55dd32f48e8ebe1a383",
+      "split": "comparison",
+      "id": "E27"
+    },
+    {
+      "family": "1801-Jefferson",
+      "genre": "address",
+      "member": "inaugural/1801-Jefferson.txt",
+      "start": 679,
+      "words": 192,
+      "sha256": "a0b59f2fabf0126cb06db3261d131610d4b327c432fbb2f1c91f0e2361de31d5",
+      "split": "comparison",
+      "id": "E28"
+    },
+    {
+      "family": "melville-moby_dick",
+      "genre": "fiction",
+      "member": "gutenberg/melville-moby_dick.txt",
+      "start": 42233,
+      "words": 48,
+      "sha256": "d798d68d8020d63958369d47402de5d9b9ccf847c79e734c6dae131d284a46e9",
+      "split": "comparison",
+      "id": "E29"
+    },
+    {
+      "family": "1877-Hayes",
+      "genre": "address",
+      "member": "inaugural/1877-Hayes.txt",
+      "start": 325,
+      "words": 48,
+      "sha256": "b9e02fce8ba5c923f4a1f89c66e8ae69434cfec8cd5d5ffafcb43854b952bf58",
+      "split": "comparison",
+      "id": "E30"
+    },
+    {
+      "family": "1789-Washington",
+      "genre": "address",
+      "member": "inaugural/1789-Washington.txt",
+      "start": 805,
+      "words": 512,
+      "sha256": "358a6844fc9192cda61849a40077341e98f5d4293738b346f05980728570ee14",
+      "split": "development",
+      "id": "E31"
+    },
+    {
+      "family": "1817-Monroe",
+      "genre": "address",
+      "member": "inaugural/1817-Monroe.txt",
+      "start": 1665,
+      "words": 192,
+      "sha256": "8e31585e76d4e1ca62dd29b43d66a92c4acbea49d9486b1d66d580940cc455ab",
+      "split": "comparison",
+      "id": "E32"
+    },
+    {
+      "family": "1817-Monroe",
+      "genre": "address",
+      "member": "inaugural/1817-Monroe.txt",
+      "start": 2359,
+      "words": 512,
+      "sha256": "d6817e86a2d147e30cdd2c4e23c16974e53da700ebf8101ed6e1f30e68461d66",
+      "split": "comparison",
+      "id": "E33"
+    },
+    {
+      "family": "1801-Jefferson",
+      "genre": "address",
+      "member": "inaugural/1801-Jefferson.txt",
+      "start": 394,
+      "words": 112,
+      "sha256": "3a5cb8bc86581000330ce99a8197dc0d15e0ba065a3bfddb1b85ea13bf505c62",
+      "split": "comparison",
+      "id": "E34"
+    },
+    {
+      "family": "austen-emma",
+      "genre": "fiction",
+      "member": "gutenberg/austen-emma.txt",
+      "start": 94541,
+      "words": 192,
+      "sha256": "2830f44b7270f6451393bcf76f8d8df85b21d7b6be59d6a029f160e7eac1c1b7",
+      "split": "development",
+      "id": "E35"
+    },
+    {
+      "family": "shakespeare-hamlet",
+      "genre": "drama",
+      "member": "gutenberg/shakespeare-hamlet.txt",
+      "start": 17404,
+      "words": 192,
+      "sha256": "fc5e281c54fb5280acf3b6ed9a708dcf90acc7a3d633e0caba0f2ac0fc892500",
+      "split": "comparison",
+      "id": "E36"
+    },
+    {
+      "family": "carroll-alice",
+      "genre": "fiction",
+      "member": "gutenberg/carroll-alice.txt",
+      "start": 10279,
+      "words": 112,
+      "sha256": "581ef3c68c6987ecece587c7e417295273aa821033f9ebf4504e7fe491cc42d6",
+      "split": "comparison",
+      "id": "E37"
+    },
+    {
+      "family": "1861-Lincoln",
+      "genre": "address",
+      "member": "inaugural/1861-Lincoln.txt",
+      "start": 1158,
+      "words": 112,
+      "sha256": "f8cfd802de4dd3034ea7de46f4aa269c8d6f0d73b04610387c045674cb2344a7",
+      "split": "comparison",
+      "id": "E38"
+    },
+    {
+      "family": "1801-Jefferson",
+      "genre": "address",
+      "member": "inaugural/1801-Jefferson.txt",
+      "start": 173,
+      "words": 48,
+      "sha256": "5601fe472a4efd00791ff5ed7f6fd7c1ff2b3aef9cd388e696d886371644d6aa",
+      "split": "comparison",
+      "id": "E39"
+    },
+    {
+      "family": "1797-Adams",
+      "genre": "address",
+      "member": "inaugural/1797-Adams.txt",
+      "start": 630,
+      "words": 112,
+      "sha256": "89c1ddf6c17be3c3e2b16c25d004adaf195d5cdca02a3a8f589258207e767ffe",
+      "split": "comparison",
+      "id": "E40"
+    },
+    {
+      "family": "edgeworth-parents",
+      "genre": "fiction",
+      "member": "gutenberg/edgeworth-parents.txt",
+      "start": 132516,
+      "words": 512,
+      "sha256": "6ee22d9fb763265435457ed6bc239173383e18c367018d673eced6bd4cfeefbe",
+      "split": "comparison",
+      "id": "E41"
+    },
+    {
+      "family": "melville-moby_dick",
+      "genre": "fiction",
+      "member": "gutenberg/melville-moby_dick.txt",
+      "start": 169284,
+      "words": 512,
+      "sha256": "c7f7bf2ca0215aa082e02cf64a6333de13ee47bfe6260e23bb304396a1ba0960",
+      "split": "comparison",
+      "id": "E42"
+    },
+    {
+      "family": "shakespeare-hamlet",
+      "genre": "drama",
+      "member": "gutenberg/shakespeare-hamlet.txt",
+      "start": 23344,
+      "words": 512,
+      "sha256": "85fe91835928b4acc1a230a819fe77b0097c14f9cab204a79c7d05d411bdcab8",
+      "split": "comparison",
+      "id": "E43"
+    },
+    {
+      "family": "austen-emma",
+      "genre": "fiction",
+      "member": "gutenberg/austen-emma.txt",
+      "start": 126194,
+      "words": 512,
+      "sha256": "0e0742106bb99e3ba811a155dfb65c2204ff64db1f32e2b8a67fdcd67ff46301",
+      "split": "development",
+      "id": "E44"
+    },
+    {
+      "family": "1797-Adams",
+      "genre": "address",
+      "member": "inaugural/1797-Adams.txt",
+      "start": 1516,
+      "words": 512,
+      "sha256": "3ae51d90cf465a61133d6da9e8f460765a5d918112381e3dc4231487ce4acb95",
+      "split": "comparison",
+      "id": "E45"
+    },
+    {
+      "family": "1861-Lincoln",
+      "genre": "address",
+      "member": "inaugural/1861-Lincoln.txt",
+      "start": 1825,
+      "words": 192,
+      "sha256": "44c53a75884376644a50045e28208e4cf5004c2b759425080668afafdcaec494",
+      "split": "comparison",
+      "id": "E46"
+    },
+    {
+      "family": "1809-Madison",
+      "genre": "address",
+      "member": "inaugural/1809-Madison.txt",
+      "start": 173,
+      "words": 112,
+      "sha256": "40748de3f2504cff1a9e3fa3f9dd5871f0dd9de19521f92cac7adb23eb2f08c8",
+      "split": "development",
+      "id": "E47"
+    },
+    {
+      "family": "1797-Adams",
+      "genre": "address",
+      "member": "inaugural/1797-Adams.txt",
+      "start": 1033,
+      "words": 192,
+      "sha256": "447a237300575afee8c987a97dd1a5ef6338fb71d85269ebe3f055c0cebbf598",
+      "split": "comparison",
+      "id": "E48"
+    }
+  ]
+}
