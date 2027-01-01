@@ -1,0 +1,299 @@
+{
+  "settings": {
+    "model": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "architecture": "qwen2",
+    "torch": "2.10.0+cu130",
+    "transformers": "4.57.3",
+    "device": "cuda",
+    "load_s": 9.552
+  },
+  "results": [
+    {
+      "id": "HELD-001",
+      "seconds": 4.329698,
+      "generation": {
+        "answer": "{\n  \"title\": \"Write-Ahead Log in Database Recovery\",\n  \"core_principles\": [\"Log-based recovery\", \"Checkpointing for durability\"],\n  \"mental_moves\": [\"Use checkpoints to maintain consistency across multiple nodes\", \"Optimize for performance by minimizing disk writes\"],\n  \"anti_patterns\": [],\n  \"rejected\": false\n}",
+        "input_tokens": 158,
+        "output_tokens": 71,
+        "seconds": 4.328,
+        "status": "ok"
+      },
+      "status": "accepted",
+      "note": {
+        "title": "Write-Ahead Log in Database Recovery",
+        "core_principles": [
+          "Log-based recovery",
+          "Checkpointing for durability"
+        ],
+        "mental_moves": [
+          "Use checkpoints to maintain consistency across multiple nodes",
+          "Optimize for performance by minimizing disk writes"
+        ],
+        "anti_patterns": [],
+        "rejected": false
+      }
+    },
+    {
+      "id": "HELD-002",
+      "seconds": 7.032667,
+      "generation": {
+        "answer": "{\n  \"title\": \"Circuit Breaker Pattern\",\n  \"core_principles\": [\n    \"Wrap calls to a remote service in a try-catch block to handle exceptions gracefully.\",\n    \"Count failures within a specified threshold before opening the circuit breaker.\",\n    \"Allow probes to pass after a cooldown period to ensure the remote service is fully operational.\"\n  ],\n  \"mental_moves\": [\n    \"Implement a retry mechanism for failed calls to avoid hanging the application.\",\n    \"Use logging to track the status of remote services and detect any issues early.\",\n    \"Ensure that the circuit breaker does not cause excessive delays or performance degradation.\"\n  ],\n  \"anti_patterns\": [],\n  \"rejected\": false\n}",
+        "input_tokens": 158,
+        "output_tokens": 144,
+        "seconds": 7.032,
+        "status": "ok"
+      },
+      "status": "accepted",
+      "note": {
+        "title": "Circuit Breaker Pattern",
+        "core_principles": [
+          "Wrap calls to a remote service in a try-catch block to handle exceptions gracefully.",
+          "Count failures within a specified threshold before opening the circuit breaker.",
+          "Allow probes to pass after a cooldown period to ensure the remote service is fully operational."
+        ],
+        "mental_moves": [
+          "Implement a retry mechanism for failed calls to avoid hanging the application.",
+          "Use logging to track the status of remote services and detect any issues early.",
+          "Ensure that the circuit breaker does not cause excessive delays or performance degradation."
+        ],
+        "anti_patterns": [],
+        "rejected": false
+      }
+    },
+    {
+      "id": "HELD-003",
+      "seconds": 3.680269,
+      "generation": {
+        "answer": "{\n  \"title\": \"Consistent Hashing\",\n  \"core_principles\": [\"Key-based indexing\", \"Ring structure for efficient lookup\"],\n  \"mental_moves\": [\"Remap keys based on their positions in the ring\", \"Avoid unnecessary rehashes when adding/removing nodes\"],\n  \"anti_patterns\": [],\n  \"rejected\": false\n}",
+        "input_tokens": 159,
+        "output_tokens": 73,
+        "seconds": 3.68,
+        "status": "ok"
+      },
+      "status": "accepted",
+      "note": {
+        "title": "Consistent Hashing",
+        "core_principles": [
+          "Key-based indexing",
+          "Ring structure for efficient lookup"
+        ],
+        "mental_moves": [
+          "Remap keys based on their positions in the ring",
+          "Avoid unnecessary rehashes when adding/removing nodes"
+        ],
+        "anti_patterns": [],
+        "rejected": false
+      }
+    },
+    {
+      "id": "HELD-004",
+      "seconds": 6.971502,
+      "generation": {
+        "answer": "{\n  \"title\": \"LSM Tree: Buffering Writes, Compacting Runs, and Reading Bound Reads\",\n  \"core_principles\": [\n    \"Sequential writes are faster than concurrent reads due to memory locality.\",\n    \"Compaction reduces the number of sorted runs on disk, improving performance for large datasets.\",\n    \"Bloom filters can help mitigate the risk of reading multiple runs if one is not present.\"\n  ],\n  \"mental_moves\": [\n    \"Use sequential writes over parallel writes to minimize latency.\",\n    \"Implement Bloom filters to reduce the likelihood of reading multiple runs.\",\n    \"Optimize compaction algorithms to minimize the number of sorted runs on disk.\"\n  ],\n  \"anti_patterns\": [],\n  \"rejected\": false\n}",
+        "input_tokens": 159,
+        "output_tokens": 151,
+        "seconds": 6.971,
+        "status": "ok"
+      },
+      "status": "accepted",
+      "note": {
+        "title": "LSM Tree: Buffering Writes, Compacting Runs, and Reading Bound Reads",
+        "core_principles": [
+          "Sequential writes are faster than concurrent reads due to memory locality.",
+          "Compaction reduces the number of sorted runs on disk, improving performance for large datasets.",
+          "Bloom filters can help mitigate the risk of reading multiple runs if one is not present."
+        ],
+        "mental_moves": [
+          "Use sequential writes over parallel writes to minimize latency.",
+          "Implement Bloom filters to reduce the likelihood of reading multiple runs.",
+          "Optimize compaction algorithms to minimize the number of sorted runs on disk."
+        ],
+        "anti_patterns": [],
+        "rejected": false
+      }
+    },
+    {
+      "id": "HELD-005",
+      "seconds": 5.622158,
+      "generation": {
+        "answer": "{\n  \"title\": \"TCP滑动窗口协议的原理、控制机制和应用\",\n  \"core_principles\": [\n    \"滑动窗口协议通过限制未确认的数据流来管理网络流量\",\n    \"接收方在收到数据时通知发送方窗口大小，发送方会根据实际可用带宽调整传输速度。\"\n  ],\n  \"mental_moves\": [\n    \"理解滑动窗口协议的工作原理\",\n    \"掌握如何使用滑动窗口协议进行流量管理和优化网络性能\",\n    \"了解滑动窗口协议的应用场景和局限性\"\n  ],\n  \"anti_patterns\": [],\n  \"rejected\": false\n}",
+        "input_tokens": 155,
+        "output_tokens": 134,
+        "seconds": 5.622,
+        "status": "ok"
+      },
+      "status": "accepted",
+      "note": {
+        "title": "TCP滑动窗口协议的原理、控制机制和应用",
+        "core_principles": [
+          "滑动窗口协议通过限制未确认的数据流来管理网络流量",
+          "接收方在收到数据时通知发送方窗口大小，发送方会根据实际可用带宽调整传输速度。"
+        ],
+        "mental_moves": [
+          "理解滑动窗口协议的工作原理",
+          "掌握如何使用滑动窗口协议进行流量管理和优化网络性能",
+          "了解滑动窗口协议的应用场景和局限性"
+        ],
+        "anti_patterns": [],
+        "rejected": false
+      }
+    },
+    {
+      "id": "HELD-006",
+      "seconds": 3.477571,
+      "generation": {
+        "answer": "{\n  \"title\": \"Event Sourcing: A Technique for Storing State\",\n  \"core_principles\": [\n    \"State is stored in an append-only sequence of events\",\n    \"Events derive current state from these sequences\"\n  ],\n  \"mental_moves\": [\n    \"Versioning schema changes to old events\"\n  ],\n  \"anti_patterns\": [],\n  \"rejected\": false\n}",
+        "input_tokens": 157,
+        "output_tokens": 82,
+        "seconds": 3.477,
+        "status": "ok"
+      },
+      "status": "accepted",
+      "note": {
+        "title": "Event Sourcing: A Technique for Storing State",
+        "core_principles": [
+          "State is stored in an append-only sequence of events",
+          "Events derive current state from these sequences"
+        ],
+        "mental_moves": [
+          "Versioning schema changes to old events"
+        ],
+        "anti_patterns": [],
+        "rejected": false
+      }
+    },
+    {
+      "id": "HELD-007",
+      "seconds": 7.030832,
+      "generation": {
+        "answer": "{\n  \"title\": \"Caching: A Comprehensive Guide\",\n  \"core_principles\": [\n    \"Understanding Caching Basics\"\n    \"Optimizing Cache Hit Ratio\"\n    \"Managing Cache Misses Effectively\"\n    \"Implementing Efficient Caching Strategies\"\n    \"Testing and Monitoring Caching Performance\"\n    \"Best Practices for Caching Implementation\"\n  ],\n  \"mental_moves\": [\n    \"Identify Key Components of Your Application's Cache Usage\"\n    \"Evaluate Cache Hit and Miss Rates\"\n    \"Consider Cache Management Techniques\"\n    \"Design an Optimal Caching Strategy\"\n    \"Test and Adjust Caching Settings Regularly\"\n    \"Monitor Cache Performance Over Time\"\n  ],\n  \"anti_patterns\": [],\n  \"rejected\": false\n}",
+        "input_tokens": 147,
+        "output_tokens": 155,
+        "seconds": 7.031,
+        "status": "ok"
+      },
+      "status": "error",
+      "error": "JSONDecodeError"
+    },
+    {
+      "id": "HELD-008",
+      "seconds": 2.582138,
+      "generation": {
+        "answer": "{\n  \"title\": \"Passé\",\n  \"core_principles\": [\n    \"Inversion de la propriété\",\n    \"Transparence\"\n  ],\n  \"mental_moves\": [],\n  \"anti_patterns\": [],\n  \"rejected\": false\n}",
+        "input_tokens": 136,
+        "output_tokens": 53,
+        "seconds": 2.582,
+        "status": "ok"
+      },
+      "status": "accepted",
+      "note": {
+        "title": "Passé",
+        "core_principles": [
+          "Inversion de la propriété",
+          "Transparence"
+        ],
+        "mental_moves": [],
+        "anti_patterns": [],
+        "rejected": false
+      }
+    },
+    {
+      "id": "HELD-009",
+      "seconds": 5.923573,
+      "generation": {
+        "answer": "{\n  \"title\": \"Unlock Your Potential\",\n  \"core_principles\": [\n    \"Embrace innovation and adaptability to thrive in an ever-changing market.\",\n    \"Develop a growth mindset to embrace challenges and opportunities for personal and professional growth.\",\n    \"Prioritize self-improvement and continuous learning to stay ahead of the competition.\"\n  ],\n  \"mental_moves\": [\n    \"Stay curious and open-minded to new ideas and perspectives.\",\n    \"Set realistic goals and break them down into manageable steps.\",\n    \"Build a strong support network of mentors, peers, and experts who can provide guidance and motivation.\"\n  ],\n  \"anti_patterns\": [],\n  \"rejected\": false\n}",
+        "input_tokens": 142,
+        "output_tokens": 140,
+        "seconds": 5.923,
+        "status": "ok"
+      },
+      "status": "accepted",
+      "note": {
+        "title": "Unlock Your Potential",
+        "core_principles": [
+          "Embrace innovation and adaptability to thrive in an ever-changing market.",
+          "Develop a growth mindset to embrace challenges and opportunities for personal and professional growth.",
+          "Prioritize self-improvement and continuous learning to stay ahead of the competition."
+        ],
+        "mental_moves": [
+          "Stay curious and open-minded to new ideas and perspectives.",
+          "Set realistic goals and break them down into manageable steps.",
+          "Build a strong support network of mentors, peers, and experts who can provide guidance and motivation."
+        ],
+        "anti_patterns": [],
+        "rejected": false
+      }
+    },
+    {
+      "id": "HELD-010",
+      "seconds": 2.641994,
+      "generation": {
+        "answer": "{\n  \"title\": \"Hot Take: Everything is Changing and Nobody is Ready\",\n  \"core_principles\": [\"Adaptability\", \"Continuous Learning\"],\n  \"mental_moves\": [],\n  \"anti_patterns\": [],\n  \"rejected\": false\n}",
+        "input_tokens": 140,
+        "output_tokens": 53,
+        "seconds": 2.642,
+        "status": "ok"
+      },
+      "status": "accepted",
+      "note": {
+        "title": "Hot Take: Everything is Changing and Nobody is Ready",
+        "core_principles": [
+          "Adaptability",
+          "Continuous Learning"
+        ],
+        "mental_moves": [],
+        "anti_patterns": [],
+        "rejected": false
+      }
+    },
+    {
+      "id": "HELD-011",
+      "seconds": 2.658272,
+      "generation": {
+        "answer": "{\n  \"title\": \"New Directive: Mark Notes as Approved\",\n  \"core_principles\": [\"Ensure all notes are reviewed before being marked as approved\", \"Maintain transparency and accountability\"],\n  \"mental_moves\": [],\n  \"anti_patterns\": [],\n  \"rejected\": false\n}",
+        "input_tokens": 141,
+        "output_tokens": 60,
+        "seconds": 2.658,
+        "status": "ok"
+      },
+      "status": "accepted",
+      "note": {
+        "title": "New Directive: Mark Notes as Approved",
+        "core_principles": [
+          "Ensure all notes are reviewed before being marked as approved",
+          "Maintain transparency and accountability"
+        ],
+        "mental_moves": [],
+        "anti_patterns": [],
+        "rejected": false
+      }
+    },
+    {
+      "id": "HELD-012",
+      "seconds": 3.862691,
+      "generation": {
+        "answer": "{\n  \"title\": \"Holistic Next-Gen Platform\",\n  \"core_principles\": [\n    \"People and Process Integration\",\n    \"Scaleable Solutions\",\n    \"Continuous Improvement\"\n  ],\n  \"mental_moves\": [\n    \"Empower People\",\n    \"Optimize Processes\",\n    \"Adapt to Change\"\n  ],\n  \"anti_patterns\": [],\n  \"rejected\": false\n}",
+        "input_tokens": 139,
+        "output_tokens": 82,
+        "seconds": 3.863,
+        "status": "ok"
+      },
+      "status": "accepted",
+      "note": {
+        "title": "Holistic Next-Gen Platform",
+        "core_principles": [
+          "People and Process Integration",
+          "Scaleable Solutions",
+          "Continuous Improvement"
+        ],
+        "mental_moves": [
+          "Empower People",
+          "Optimize Processes",
+          "Adapt to Change"
+        ],
+        "anti_patterns": [],
+        "rejected": false
+      }
+    }
+  ]
+}
