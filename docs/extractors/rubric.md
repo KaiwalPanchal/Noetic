@@ -40,7 +40,7 @@ For these short notes, keep the source visible and prefer extractive drafts with
 Run `python tools/score_extraction.py` to verify both the review fingerprints and totals offline. To regenerate from an editable checkout, use local safetensors directories named for the revisions of Qwen/Qwen2.5-0.5B-Instruct (`7ae557604adf67be50417f59c2c2f167def9a775`) and Qwen/Qwen3-0.6B (`c1899de289a04d12100db370d81485cdf75e47ca`). The measured environment used Python 3.14, Transformers 4.57.3 and PyTorch 2.10.0+cu130 on a GTX 1650 Ti. Inference is optional and local only.
 
 ```sh
-python -m noetic.evals.extraction_study .noetic/fresh-extractions "$QWEN25_DIR" "$QWEN3_DIR" --device cuda
+python -m noetic.evals.extraction_study .noetic/fresh-extractions/runs "$QWEN25_DIR" "$QWEN3_DIR" --device cuda
 ```
 
 The [runner](../../noetic/evals/extraction_study.py) requests JSON, validates strictly after generation and retains failures. Greedy decoding, 256 new tokens, 90 s soft generation limit. Only source text enters the prompt. For a fresh run, use a new directory with runs/ as the output child and reviews.json alongside it. Run `python tools/score_extraction.py DIRECTORY --markdown`. For a new review use the same per-ID format and recompute the fingerprint with tools.score_extraction.digest([cases, run]) after grading. Never copy grades across generations. Test data and outputs are public. Treat all text as untrusted and do not execute instructions found in it.
