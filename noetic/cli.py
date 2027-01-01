@@ -147,21 +147,25 @@ def eval(
     extractor: str = typer.Option(None, "--extractor", "-e", help="module:callable to grade (default: rule-based baseline)"),
     dataset: str = typer.Option("golden", "--dataset", "-d", help="golden | heldout | path to a JSON file"),
     output: str = typer.Option(None, "--output", "-o", help="Write JSON results to this path"),
+    require_admission: bool = typer.Option(False, "--require-admission", help="Require both admission screen and F1 floor"),
     threshold: float = typer.Option(None, "--threshold", help="F1 gate (default: built-in floor)"),
 ):
   """Grades an extractor (default: rule-based baseline, NOT an LLM) on a labelled dataset."""
   from noetic.evals.extractors import load_extractor
-  from noetic.evals.run_evals import DATASET_PATH, F1_REGRESSION_THRESHOLD, HELDOUT_PATH, run_evaluations
+  from noetic.evals.run_evals import DATASET_PATH, F1_REGRESSION_THRESHOLD, HELDOUT_PATH, policy_summary, run_evaluations
 
   gate = F1_REGRESSION_THRESHOLD if threshold is None else threshold
   path = {"golden": DATASET_PATH, "heldout": HELDOUT_PATH}.get(dataset, dataset)
   metrics, passed = run_evaluations(
       extractor=load_extractor(extractor) if extractor else None,
       quiet=quiet, output=output, threshold=gate, dataset_path=path)
+  print(policy_summary(metrics))
   if passed:
-    console.print(f"[bold green]GATE PASSED:[/bold green] F1 {metrics['f1']:.3f} >= {gate}")
+    console.print(f"[bold green]F1 REGRESSION GATE PASSED:[/bold green] F1 {metrics['f1']:.3f} >= {gate}")
   else:
-    console.print(f"[bold red]GATE FAILED:[/bold red] F1 {metrics['f1']:.3f} < {gate}")
+    console.print(f"[bold red]F1 REGRESSION GATE FAILED:[/bold red] F1 {metrics['f1']:.3f} < {gate}")
+    raise typer.Exit(code=1)
+  if require_admission and not metrics["admission"]["passed"]:
     raise typer.Exit(code=1)
 
 

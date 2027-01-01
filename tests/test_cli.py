@@ -33,3 +33,11 @@ def test_cli_eval_heldout_is_honestly_below_the_golden_gate():
   # misses the default 0.80 gate. That is the point of having a held-out set.
   assert runner.invoke(app, ["eval", "-q", "--dataset", "heldout"]).exit_code == 1
   assert runner.invoke(app, ["eval", "-q", "--dataset", "heldout", "--threshold", "0.5"]).exit_code == 0
+
+
+def test_heldout_floor_cannot_override_requested_admission_screen():
+  args = ["eval", "-q", "--dataset", "heldout", "--threshold", "0.5"]
+  result = runner.invoke(app, args + ["--require-admission"])
+  assert result.exit_code == 1
+  assert "Admission screen FAIL" in result.output
+  assert "F1 REGRESSION GATE PASSED" in result.output

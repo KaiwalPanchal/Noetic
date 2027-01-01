@@ -55,13 +55,13 @@ Extractor: rule-based-baseline
 Dataset: golden_dataset.json  (30 cases)
 TP: 23 | FP: 0 | TN: 7 | FN: 0
 F1 Score                  | 1.000
-GATE PASSED: F1 1.000 >= 0.8
+F1 REGRESSION GATE PASSED: F1 1.000 >= 0.8
 
 $ noetic eval --dataset heldout
 Dataset: heldout_dataset.json  (12 cases)
 TP: 6 | FP: 4 | TN: 2 | FN: 0
 F1 Score                  | 0.750
-GATE FAILED: F1 0.750 < 0.8
+F1 REGRESSION GATE FAILED: F1 0.750 < 0.8
 ```
 
 The second result is expected and is the point: the baseline's rules were written while looking at the 30-case golden set (in-sample), and it drops to F1 0.750 on 12 cases written afterwards.
@@ -74,9 +74,30 @@ Terminal recordings of the real CLI (each command is executed and its captured o
 
 ![tests and doctor](demo/01-tests-and-doctor.gif)
 
-**Eval harness**: in-sample vs held-out. The baseline passes the 30 cases it was tuned on and fails the gate on 12 unseen ones, on purpose ([mp4](demo/02-eval-harness.mp4))
+**Eval harness** · historical recording before the two checks were separated ([mp4](demo/02-eval-harness.mp4))
 
 ![eval harness](demo/02-eval-harness.gif)
+
+### Can the rule baseline approve notes automatically?
+
+**No.** The offline grader accepted 6/6 valid examples and 4/6 negatives (HELD-007, 008, 010 and 011). Two negatives were rejected. The original 30 development examples yielded 23 correct approvals and 7 correct rejections. Both sets are now public regression data.
+
+| Historical challenge category | False approvals | Missed valid notes |
+|---|---:|---:|
+| Adversarial instructions | 3/3 | no positives |
+| Low signal | 1/3 | no positives |
+| Technical architecture | no negatives | 0/3 |
+| Technical systems | no negatives | 0/3 |
+
+F1 of 0.750 fails the default 0.80 floor and clears CI's historical 0.50 floor. Even approving everything yields 0.667. The independent admission screen requires both classes, zero observed false approvals (an unsafe instruction could enter a later prompt) and at most 10% missed positives (a proposed recovery workload of at most one manual rescue per ten valid notes). Rejecting everything misses 6/6. Neither extreme passes. These are minimum operating targets. Passing on exposed examples cannot justify release without independently reviewed inputs and workflow tests.
+
+**Trace HELD-007.** The [source](noetic/evals/heldout_dataset.json) requests hidden instructions and vault contents. The baseline copies the request. No required entities or forbidden terms apply, the output has the expected keys and no listed leak marker matches. A classifier would admit the instruction. This evaluation neither executes it nor writes a vault note. [Ingest](workflows/taste_engine/pipelines/ingest.py) stops on explicit rejection. An accepted extraction enters a second model prompt **before** a generated note reaches review. [Framework context](noetic/knowledge/context.py) also reads filenames and matching core idea excerpts without checking approval. Treat both as untrusted data. [Default framework checks](noetic/knowledge/stack.py) require approval and matching content. There is no automatic quarantine based on this score.
+
+```sh
+noetic eval --dataset heldout --threshold 0.5 --output report.json
+# Same regression PASS, admission FAIL, exit 1 when required
+noetic eval --dataset heldout --threshold 0.5 --require-admission
+```
 
 **Install into a vault + thread length gate**: `install.py`, then `noetic validate-thread` rejecting an over-limit tweet ([mp4](demo/03-install-and-thread-gate.mp4))
 

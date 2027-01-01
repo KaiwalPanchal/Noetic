@@ -33,7 +33,7 @@ jobs:
       run: |
         pytest tests/ -v --cov=noetic --cov-report=term-missing
 
-    - name: Eval harness (rule-based baseline extractor, in-sample regression floor)
+    - name: Rule baseline F1 regression floors only (admission reported separately)
       run: |
         python -m noetic.evals.run_evals
         python -m noetic.evals.run_evals --dataset heldout --threshold 0.5

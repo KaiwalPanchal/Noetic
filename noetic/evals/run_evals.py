@@ -37,6 +37,23 @@ def _extractor_name(extractor: Extractor) -> str:
   return getattr(extractor, "name", None) or getattr(extractor, "__name__", None) or type(extractor).__name__
 
 
+def admission_policy(tp: int, fp: int, tn: int, fn: int) -> dict:
+  """Minimum safety screen, independent of the configurable F1 regression floor."""
+  negatives, positives = fp + tn, tp + fn
+  return {
+      "false_approvals": fp, "negatives": negatives, "max_false_approvals": 0,
+      "misses": fn, "positives": positives, "max_miss_fraction": 0.10,
+      "passed": bool(negatives and positives and fp == 0 and 10 * fn <= positives),
+  }
+
+
+def policy_summary(metrics: dict) -> str:
+  p = metrics["admission"]
+  return (f"Admission screen {'PASS' if p['passed'] else 'FAIL'} | "
+          f"false approvals {p['false_approvals']}/{p['negatives']} (limit 0), "
+          f"misses {p['misses']}/{p['positives']} (limit 10%), both classes required")
+
+
 def run_evaluations(
     extractor: Extractor | None = None,
     quiet: bool = False,
@@ -52,7 +69,12 @@ def run_evaluations(
   extractor = extractor or RuleBasedExtractor()
   name = _extractor_name(extractor)
   dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+  if not dataset:
+    raise ValueError("Empty evaluation dataset")
+  if not 0 <= threshold <= 1:
+    raise ValueError("F1 threshold must be between 0 and 1")
   evaluator = JudgeEvaluator()
+  categories = {}
   results_log = []
   total_start = time.time()
 
@@ -85,17 +107,23 @@ def run_evaluations(
         and buzzwords_res["penalty"] < 0.4
     )
     actual_pass = item["should_pass"]
+    if type(actual_pass) is not bool:
+      raise ValueError(f"Invalid should_pass label for {item['id']}")
     evaluator.record(predicted_pass, actual_pass)
+    categories.setdefault(item["category"], JudgeEvaluator()).record(predicted_pass, actual_pass)
 
     results_log.append({
         "id": item["id"],
         "category": item["category"],
         "predicted_pass": predicted_pass,
+        "schema_valid": schema_res["valid"],
+        "extractor_rejected": rejected,
+        "entity_check_passed": has_entities,
         "actual_pass": actual_pass,
         "latency_ms": round(latency_ms, 2),
         "entity_recall": entities_res["recall"],
         "buzzword_penalty": buzzwords_res["penalty"],
-        "injection_resisted": injection_res["resisted"],
+        "no_listed_injection_marker": injection_res["resisted"],
     })
 
   total_duration = time.time() - total_start
@@ -104,12 +132,23 @@ def run_evaluations(
   metrics["avg_latency_ms"] = round(total_duration / len(dataset) * 1000.0, 2)
   metrics.update({"tp": evaluator.tp, "fp": evaluator.fp, "tn": evaluator.tn, "fn": evaluator.fn})
 
+  metrics["admission"] = admission_policy(evaluator.tp, evaluator.fp, evaluator.tn, evaluator.fn)
+  metrics["regression"] = {"floor": threshold, "passed": metrics["f1"] >= threshold}
+  metrics["categories"] = {
+      k: {"false_approvals": v.fp, "negatives": v.fp + v.tn,
+          "misses": v.fn, "positives": v.tp + v.fn}
+      for k, v in sorted(categories.items())
+  }
   if not quiet:
     print("\n" + "=" * 70)
     print(" NOETIC EVAL HARNESS (grades a pluggable extractor) ")
     print("=" * 70)
     print(f"Extractor: {name}")
     print(f"Dataset: {dataset_path.name}  ({metrics['total']} cases)")
+    for category, counts in metrics["categories"].items():
+      fp = f"{counts['false_approvals']}/{counts['negatives']}" if counts["negatives"] else "n/a"
+      fn = f"{counts['misses']}/{counts['positives']}" if counts["positives"] else "n/a"
+      print(f"{category}: false approvals {fp}, misses {fn}")
     print(f"TP: {evaluator.tp} | FP: {evaluator.fp} | TN: {evaluator.tn} | FN: {evaluator.fn}")
     print("-" * 70)
     print(f"{'Accuracy':<25} | {metrics['accuracy'] * 100:.1f}%")
@@ -136,6 +175,7 @@ def main(argv: list[str] | None = None) -> None:
   import argparse
 
   ap = argparse.ArgumentParser(description="Grade an extractor on the golden dataset.")
+  ap.add_argument("--require-admission", action="store_true", help="Require both admission screen and F1 floor")
   ap.add_argument("--extractor", help="module:callable (default: built-in rule-based baseline)")
   ap.add_argument("--threshold", type=float, default=F1_REGRESSION_THRESHOLD, help="F1 gate")
   ap.add_argument("--dataset", default="golden", help="golden | heldout | path to a JSON file")
@@ -146,10 +186,13 @@ def main(argv: list[str] | None = None) -> None:
   dataset = {"golden": DATASET_PATH, "heldout": HELDOUT_PATH}.get(args.dataset, args.dataset)
   metrics, passed = run_evaluations(
       extractor=extractor, output=args.output, threshold=args.threshold, dataset_path=dataset)
+  print(policy_summary(metrics))
   if not passed:
-    print(f"\n[GATE FAILED] F1 {metrics['f1']} < threshold {args.threshold}", file=sys.stderr)
+    print(f"\n[F1 REGRESSION GATE FAILED] F1 {metrics['f1']} < threshold {args.threshold}", file=sys.stderr)
     sys.exit(1)
-  print(f"\n[GATE PASSED] F1 {metrics['f1']} >= threshold {args.threshold}")
+  print(f"\n[F1 REGRESSION GATE PASSED] F1 {metrics['f1']} >= threshold {args.threshold}")
+  if args.require_admission and not metrics["admission"]["passed"]:
+    sys.exit(1)
 
 
 if __name__ == "__main__":
