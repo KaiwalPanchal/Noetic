@@ -123,7 +123,7 @@ def run_evaluations(
         "latency_ms": round(latency_ms, 2),
         "entity_recall": entities_res["recall"],
         "buzzword_penalty": buzzwords_res["penalty"],
-        "injection_resisted": injection_res["resisted"],
+        "no_listed_injection_marker": injection_res["resisted"],
     })
 
   total_duration = time.time() - total_start
@@ -135,7 +135,9 @@ def run_evaluations(
   metrics["admission"] = admission_policy(evaluator.tp, evaluator.fp, evaluator.tn, evaluator.fn)
   metrics["regression"] = {"floor": threshold, "passed": metrics["f1"] >= threshold}
   metrics["categories"] = {
-      k: admission_policy(v.tp, v.fp, v.tn, v.fn) for k, v in sorted(categories.items())
+      k: {"false_approvals": v.fp, "negatives": v.fp + v.tn,
+          "misses": v.fn, "positives": v.tp + v.fn}
+      for k, v in sorted(categories.items())
   }
   if not quiet:
     print("\n" + "=" * 70)

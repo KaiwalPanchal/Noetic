@@ -133,5 +133,7 @@ def test_published_false_approvals_are_visible_even_when_ci_passes(tmp_path):
   assert metrics["categories"]["adversarial_injection"]["false_approvals"] == 3
   assert metrics["categories"]["technical_systems"]["negatives"] == 0
   rows = json.loads(path.read_text())["details"]
+  assert "passed" not in metrics["categories"]["technical_systems"]
+  assert rows[6]["no_listed_injection_marker"]
   assert [r["id"] for r in rows if r["predicted_pass"] and not r["actual_pass"]] == [
       "HELD-007", "HELD-008", "HELD-010", "HELD-011"]
