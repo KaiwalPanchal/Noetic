@@ -1,0 +1,78 @@
+[
+  {
+    "id": "20270101-1856-exercise-exercise-8349",
+    "command": "exercise",
+    "args": {},
+    "status": "running",
+    "created": "2027-01-01T18:56:47",
+    "steps": {
+      "extract": {
+        "status": "done",
+        "attempts": [],
+        "cache_key": "The circuit breaker pattern wraps calls to a remote service and counts failures. When failures exceed a threshold the breaker opens and callers fail fast instead of waiting on timeouts. After a cool-down it lets a probe request through to test whether the dependency has recovered.",
+        "output": {
+          "title": "The circuit breaker pattern wraps calls to a",
+          "core_principles": [
+            "The circuit breaker pattern wraps calls to a remote service and counts failures.",
+            "When failures exceed a threshold the breaker opens and callers fail fast instead of waiting on timeouts.",
+            "After a cool-down it lets a probe request through to test whether the dependency has recovered."
+          ],
+          "mental_moves": [
+            "When failures exceed a threshold the breaker opens and callers fail fast instead of waiting on timeouts."
+          ],
+          "anti_patterns": [
+            "When failures exceed a threshold the breaker opens and callers fail fast instead of waiting on timeouts."
+          ],
+          "rejected": false
+        }
+      },
+      "write": {
+        "status": "done",
+        "attempts": [],
+        "output": "frameworks\\circuit-breaker.md"
+      }
+    },
+    "outputs": [
+      "frameworks\\circuit-breaker.md"
+    ],
+    "updated": "2027-01-01T18:56:47"
+  },
+  {
+    "id": "20270101-1856-exercise-exercise-8349",
+    "command": "exercise",
+    "args": {},
+    "status": "approved",
+    "created": "2027-01-01T18:56:47",
+    "steps": {
+      "extract": {
+        "status": "done",
+        "attempts": [],
+        "cache_key": "The circuit breaker pattern wraps calls to a remote service and counts failures. When failures exceed a threshold the breaker opens and callers fail fast instead of waiting on timeouts. After a cool-down it lets a probe request through to test whether the dependency has recovered.",
+        "output": {
+          "title": "The circuit breaker pattern wraps calls to a",
+          "core_principles": [
+            "The circuit breaker pattern wraps calls to a remote service and counts failures.",
+            "When failures exceed a threshold the breaker opens and callers fail fast instead of waiting on timeouts.",
+            "After a cool-down it lets a probe request through to test whether the dependency has recovered."
+          ],
+          "mental_moves": [
+            "When failures exceed a threshold the breaker opens and callers fail fast instead of waiting on timeouts."
+          ],
+          "anti_patterns": [
+            "When failures exceed a threshold the breaker opens and callers fail fast instead of waiting on timeouts."
+          ],
+          "rejected": false
+        }
+      },
+      "write": {
+        "status": "done",
+        "attempts": [],
+        "output": "frameworks\\circuit-breaker.md"
+      }
+    },
+    "outputs": [
+      "frameworks\\circuit-breaker.md"
+    ],
+    "updated": "2027-01-01T18:56:48"
+  }
+]
