@@ -173,7 +173,7 @@ def abc_eval(
     tolerance: float = typer.Option(0.05, "--tolerance", "-t", help="Regression tolerance delta threshold"),
     prompt_version: str = typer.Option("1.0.0", "--prompt-version", "-p", help="Prompt version identifier"),
 ):
-  """Rerunnable A/B/C eval harness: evaluates tasks under No Framework vs Single vs Stacked [R1]."""
+  """Synthetic A/B/C keyword smoke check. Use noetic.evals.decisions for local inference."""
   from noetic.evals.abc_eval import run_abc_eval
 
   results, passed = run_abc_eval(
@@ -184,7 +184,7 @@ def abc_eval(
       prompt_version=prompt_version,
   )
   if passed:
-    console.print(f"[bold green]A/B/C EVAL PASSED:[/bold green] Condition C composite {results['summary']['condition_c']['composite_score']:.3f}")
+    console.print(f"[bold green]SYNTHETIC A/B/C CHECK PASSED:[/bold green] Condition C composite {results['summary']['condition_c']['composite_score']:.3f}")
   else:
     console.print("[bold red]A/B/C EVAL REGRESSION DETECTED[/bold red]")
     raise typer.Exit(code=1)

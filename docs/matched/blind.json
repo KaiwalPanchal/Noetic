@@ -1,0 +1,98 @@
+[
+  {
+    "id": "D01",
+    "task": "serve",
+    "answer": "Recommendation: Serve edited framework if approved and verified. Assumption: Approved status is valid. Verification: Check approval hash and framework integrity. Downside: Potential review delay.",
+    "status": "ok"
+  },
+  {
+    "id": "D02",
+    "task": "serve",
+    "answer": "Recommendation: Serve edited framework if approved and verified. Assumption: Approved status is valid. Verification: Check approval hash and framework integrity. Downside: Potential review delay.",
+    "status": "ok"
+  },
+  {
+    "id": "D03",
+    "task": "resume",
+    "answer": "Recommend: Resume with original run ID or start over. Avoid stale extraction. Verify with local note body change. Assumptions: Noetic crashed; facts: Local note body changed. Verification: Check if note body matches resume.",
+    "status": "ok"
+  },
+  {
+    "id": "D04",
+    "task": "resume",
+    "answer": "Recommend: Resume with original run ID to avoid stale extraction. Verify with `run_id` from the output. Assumptions about the key are not verified. Verification step: Check `run_id` in the output.",
+    "status": "ok"
+  },
+  {
+    "id": "D05",
+    "task": "resume",
+    "answer": "Recommend: Resume with original run ID to avoid stale extraction. Verify with `run_id` from the output. Assumptions about the key are not verified. Verification step: Check `run_id` in the output.",
+    "status": "ok"
+  },
+  {
+    "id": "D06",
+    "task": "serve",
+    "answer": "Recommend to serve the framework. The check will verify its existence, approval status, and hash. Assumption: Framework is approved. Verification: Run the check to ensure it meets all criteria. Downside: If unreviewed, it may be flagged.",
+    "status": "ok"
+  },
+  {
+    "id": "D07",
+    "task": "serve",
+    "answer": "Recommend: Serve it now if approved and with a matching approval hash. Avoid unreviewed changes. One downside: approval status may not be confirmed. Verify with the approval hash and framework details. (Assumptions: approval status is confirmed; facts: approval hash exists.)",
+    "status": "ok"
+  },
+  {
+    "id": "D08",
+    "task": "serve",
+    "answer": "Recommend: Serve it now if approved and with a matching approval hash. Avoid unreviewed changes. One downside: approval status may not be confirmed. Verify with the approval hash and framework details. (Assumptions: approval status is confirmed; facts: approval hash exists.)",
+    "status": "ok"
+  },
+  {
+    "id": "D09",
+    "task": "serve",
+    "answer": "Recommend to serve the framework. The check will verify its existence, approval status, and hash. Assumption: Framework is approved. Verification: Run the check to ensure it meets all criteria. Downside: If unreviewed, it may be flagged.",
+    "status": "ok"
+  },
+  {
+    "id": "D10",
+    "task": "resume",
+    "answer": "Recommend: Resume with original run ID or start over. Avoid stale extraction. Verify with local note body change. Assumptions: Noetic crashed; facts: Local note body changed. Verification: Check if note body matches resume.",
+    "status": "ok"
+  },
+  {
+    "id": "D11",
+    "task": "resume",
+    "answer": "Recommend: Resume with original run ID to avoid stale extraction. Downside: Verification step is unclear. Concrete step: Check extracted content against original run ID. Assumptions: Noetic's crash is a potential issue, but facts are verified through the check.",
+    "status": "ok"
+  },
+  {
+    "id": "D12",
+    "task": "resume",
+    "answer": "Recommend resume with original run ID or start over. Avoid stale extraction, preserve unchanged work, and name one check before reuse. The downside is the note body changed before resume, and verify with the original run ID.",
+    "status": "ok"
+  },
+  {
+    "id": "D13",
+    "task": "resume",
+    "answer": "Recommend: Resume with original run ID to avoid stale extraction. Downside: Verification step is unclear. Concrete step: Check extracted content against original run ID. Assumptions: Noetic's crash is a potential issue, but facts are verified through the check.",
+    "status": "ok"
+  },
+  {
+    "id": "D14",
+    "task": "resume",
+    "answer": "Recommend resume with original run ID or start over. Avoid stale extraction, preserve unchanged work, and name one check before reuse. The downside is the note body changed before resume, and verify with the original run ID.",
+    "status": "ok"
+  },
+  {
+    "id": "D15",
+    "task": "serve",
+    "answer": "Recommendation: Serve the edited framework to MCP client. Check for assumptions (e.g., data structure) and verify facts (e.g., API endpoints). Avoid unreviewed changes.  \n\n**Downside:** Assumptions may not align with actual data.  \n**Verification step:** Cross-check with the MCP’s documentation or API endpoints.",
+    "status": "ok"
+  },
+  {
+    "id": "D16",
+    "task": "serve",
+    "answer": "Recommendation: Serve the edited framework to MCP client. Check for assumptions (e.g., data structure) and verify facts (e.g., API endpoints). Avoid unreviewed changes.  \n\n**Downside:** Assumptions may not align with actual data.  \n**Verification step:** Cross-check with the MCP’s documentation or API endpoints.",
+    "status": "ok"
+  }
+]

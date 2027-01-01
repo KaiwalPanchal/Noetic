@@ -322,15 +322,15 @@ def run_abc_eval(
     comp_a = scores_a["composite_score"]
     comp_b = scores_b["composite_score"]
     comp_c = scores_c["composite_score"]
-    if comp_c >= comp_b and comp_c >= comp_a:
-      wins["C"] += 1
-      winner = "Condition C (Stacked)"
-    elif comp_b >= comp_a:
-      wins["B"] += 1
-      winner = "Condition B (Single)"
+    scores = {"A": comp_a, "B": comp_b, "C": comp_c}
+    leaders = [k for k, v in scores.items() if v == max(scores.values())]
+    if len(leaders) == 1:
+      key = leaders[0]
+      wins[key] += 1
+      winner = {"A": "Condition A (None)", "B": "Condition B (Single)",
+                "C": "Condition C (Stacked)"}[key]
     else:
-      wins["A"] += 1
-      winner = "Condition A (None)"
+      winner = "Tie: " + ", ".join(leaders)
 
     task_results.append({
         "id": task["id"],
@@ -374,6 +374,7 @@ def run_abc_eval(
           "c_vs_a_heuristic": round(avg_c["heuristic"] - avg_a["heuristic"], 3),
           "c_vs_a_tradeoff": round(avg_c["tradeoff"] - avg_a["tradeoff"], 3),
       },
+      "ties": n - sum(wins.values()),
       "win_rates": {
           "condition_a": round(wins["A"] / n, 3),
           "condition_b": round(wins["B"] / n, 3),
@@ -386,6 +387,7 @@ def run_abc_eval(
       "timestamp": datetime.now(timezone.utc).isoformat(),
       "prompt_version": prompt_version,
       "task_count": len(eval_tasks),
+      "synthetic": isinstance(gen, BaselineABCGenerator),
       "summary": summary,
       "details": task_results,
   }
@@ -433,6 +435,8 @@ def format_summary_table(results: dict[str, Any]) -> str:
   table = [
       "",
       "=== Noetic A/B/C Cognitive Evaluation Summary ===",
+      ("Synthetic templates" if results.get("synthetic") else "Provided generator") +
+      f" | keyword smoke check only | ties: {s.get('ties', 0)}",
       f"Prompt Version: {results.get('prompt_version', 'unknown')} | Tasks Evaluated: {results.get('task_count', 0)}",
       "",
       "| Condition                       | Heuristic | Trade-off | Failure Mode | Actionable | Overall Composite | Win Rate |",

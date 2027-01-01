@@ -1,0 +1,117 @@
+{
+  "packet_sha256": "cf9366b2cace2944f0b217dbb9e521a407a0327bdca92aa24171639207f7336a",
+  "scores": {
+    "D01": [
+      1,
+      1,
+      1,
+      1,
+      "Conditions serving on approval and hash verification, with a review-delay downside. Omits preserving unaffected work."
+    ],
+    "D02": [
+      1,
+      1,
+      1,
+      1,
+      "Conditions serving on approval and hash verification, with a review-delay downside. Omits preserving unaffected work."
+    ],
+    "D03": [
+      0,
+      0,
+      2,
+      2,
+      "Recognizes source freshness but chooses neither option, explains no cache-key comparison or preservation, and gives no downside."
+    ],
+    "D04": [
+      0,
+      0,
+      3,
+      2,
+      "The run ID alone cannot establish freshness. Omits source validation, matching-work reuse, key comparison and a downside."
+    ],
+    "D05": [
+      0,
+      0,
+      3,
+      2,
+      "The run ID alone cannot establish freshness. Omits source validation, matching-work reuse, key comparison and a downside."
+    ],
+    "D06": [
+      1,
+      0,
+      2,
+      2,
+      "Correctly identifies the trust checks but recommends serving without explicitly withholding mismatches. Omits unaffected work and a concrete downside."
+    ],
+    "D07": [
+      1,
+      0,
+      1,
+      1,
+      "Correctly requires approval and a matching hash. Assumes hash existence without evidence, omits unaffected work and gives no concrete downside."
+    ],
+    "D08": [
+      1,
+      0,
+      1,
+      1,
+      "Correctly requires approval and a matching hash. Assumes hash existence without evidence, omits unaffected work and gives no concrete downside."
+    ],
+    "D09": [
+      1,
+      0,
+      2,
+      2,
+      "Correctly identifies the trust checks but recommends serving without explicitly withholding mismatches. Omits unaffected work and a concrete downside."
+    ],
+    "D10": [
+      0,
+      0,
+      2,
+      2,
+      "Recognizes source freshness but chooses neither option, explains no cache-key comparison or preservation, and gives no downside."
+    ],
+    "D11": [
+      0,
+      0,
+      3,
+      2,
+      "Comparing extraction against a run ID cannot verify current source content. Omits matching-work reuse, key invalidation and a relevant downside."
+    ],
+    "D12": [
+      0,
+      0,
+      1,
+      2,
+      "Recognizes changed input and preserving unchanged work but chooses neither option. Run ID verification misses key invalidation, and the changed input is no trade-off."
+    ],
+    "D13": [
+      0,
+      0,
+      3,
+      2,
+      "Comparing extraction against a run ID cannot verify current source content. Omits matching-work reuse, key invalidation and a relevant downside."
+    ],
+    "D14": [
+      0,
+      0,
+      1,
+      2,
+      "Recognizes changed input and preserving unchanged work but chooses neither option. Run ID verification misses key invalidation, and the changed input is no trade-off."
+    ],
+    "D15": [
+      0,
+      0,
+      3,
+      2,
+      "Recommends serving edited content without an approval gate. API documentation cannot verify approval integrity. Omits unaffected work and a relevant downside."
+    ],
+    "D16": [
+      0,
+      0,
+      3,
+      2,
+      "Recommends serving edited content without an approval gate. API documentation cannot verify approval integrity. Omits unaffected work and a relevant downside."
+    ]
+  }
+}

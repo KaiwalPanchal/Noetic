@@ -85,7 +85,7 @@ def test_abc_eval_rubric_scorer_components():
 
 
 def test_abc_eval_execution_and_score_comparison(tmp_path: Path):
-  """Tests running A/B/C evaluation harness across all tasks and verifying Condition C superiority [R1]."""
+  """Synthetic templates exercise serialization and arithmetic only."""
   out_file = tmp_path / "evals" / "abc_results.json"
   results, passes_gate = run_abc_eval(output_path=out_file, quiet=True)
 
@@ -111,17 +111,30 @@ def test_abc_eval_execution_and_score_comparison(tmp_path: Path):
     assert "actionability" in cond
     assert "composite_score" in cond
 
-  # Condition C (Stacked) > Condition B (Single) > Condition A (None)
-  assert cond_c["composite_score"] > cond_b["composite_score"]
-  assert cond_b["composite_score"] > cond_a["composite_score"]
+  assert saved_data["synthetic"]
+  assert summary["deltas"]["c_vs_a_composite"] == round(
+      cond_c["composite_score"] - cond_a["composite_score"], 3)
 
-  # Deltas
-  deltas = summary["deltas"]
-  assert deltas["c_vs_a_composite"] > 0.25
-  assert deltas["c_vs_b_composite"] > 0.10
 
-  # Win rates
-  assert summary["win_rates"]["condition_c"] >= 0.90
+def test_same_answers_do_not_favor_stacking(tmp_path):
+  report, _ = run_abc_eval(generator=lambda arm, task: task["prompt"],
+                           output_path=tmp_path / "same.json", quiet=True)
+  assert report["summary"]["ties"] == len(BENCHMARK_TASKS)
+  assert not any(report["summary"]["win_rates"].values())
+
+
+def test_decision_contexts_use_real_noetic_rules():
+  from noetic.evals.decisions import prepare, prompt_for
+  contexts, costs = prepare()
+  for task, arms in contexts.items():
+    assert not arms["direct"]
+    assert ("def step(" in arms["raw"]) == (task == "resume")
+    assert ("extract_cache_key" in arms["raw"]) == (task == "resume")
+    assert ("def check_framework_trust(" in arms["raw"]) == (task == "serve")
+    assert arms["single"] in arms["stack"]
+    assert len(arms["stack"].splitlines()) == 2
+    assert len({prompt_for(task, ctx).split("Decision:")[-1] for ctx in arms.values()}) == 1
+  assert all(t >= 0 for t in costs.values())
 
 
 def test_abc_eval_summary_table_formatting():
@@ -467,3 +480,21 @@ status: approved
       and "cloud-centralized" in (r["framework_a"], r["framework_b"])
       for r in stored_contradictions
   )
+
+@pytest.mark.parametrize("study", ["decisions", "matched"])
+def test_published_decision_packet_is_complete_and_blinded(tmp_path, study):
+  from tools.score_decisions import summarize
+  directory = Path(__file__).resolve().parents[1] / "docs" / study
+  run = json.loads((directory / "run.json").read_text(encoding="utf-8"))
+  blind = json.loads((directory / "blind.json").read_text(encoding="utf-8"))
+  assert blind == [{k: r[k] for k in ("id", "task", "answer", "status")} for r in run["records"]]
+  assert sum(x["attempts"] for x in summarize(directory).values()) == len(blind)
+  (tmp_path / "run.json").write_bytes((directory / "run.json").read_bytes())
+  (tmp_path / "grades.json").write_text("{}")
+  with pytest.raises(ValueError, match="Missing"):
+    summarize(tmp_path)
+  (tmp_path / "grades.json").write_bytes((directory / "grades.json").read_bytes())
+  run["records"][0]["answer"] += "!"
+  (tmp_path / "run.json").write_text(json.dumps(run))
+  with pytest.raises(ValueError, match="fingerprint"):
+    summarize(tmp_path)
