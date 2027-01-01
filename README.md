@@ -338,6 +338,8 @@ Safely renames legacy `taste-engine.config.json` and `.taste-engine/` to `noetic
 
 Noetic exposes its resources and tools through an MCP server built on the official [`mcp` Python SDK](https://pypi.org/project/mcp/) (2.x, `mcp.server.mcpserver.MCPServer`; the import was checked against the installed SDK). Transports `stdio`, `sse` and `streamable-http` are passed through to the SDK. The repo's tests call the registered tools and construct the server; they do not run a client-side protocol conformance suite, so "compliant" is not claimed.
 
+Run `noetic mcp-test` to launch a local stdio child in an empty temporary vault, initialize the official client, list tools and resources, read status, call the static checker and disconnect. The default timeout is 30 seconds. Pass `--config` with an existing client JSON file and `--vault` with the corresponding directory to compare the Noetic launch command and arguments with the local generator. No client-provided commands are executed. This checks configuration and stdio, leaving desktop client compatibility and HTTP transports unverified.
+
 ### 1. Client configuration (one command)
 ```bash
 noetic mcp-config --vault /path/to/vault                     # all clients

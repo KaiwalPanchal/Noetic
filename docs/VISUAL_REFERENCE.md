@@ -137,6 +137,7 @@ Legend: ✔ works and was checked   ◐ works, with a caveat
   old vault names -> .noetic/        noetic migrate [--dry-run]              ✔ rename only, never deletes
 
  CONNECT
+  Probe a temporary vault over stdio            noetic mcp-test                         ✔
   Claude Desktop/Code/Cursor/        noetic mcp-config                       ✔
    Windsurf (merge, no clobber)
   MCP resources                      briefing projects stances frameworks      ✔
