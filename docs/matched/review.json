@@ -1,0 +1,8 @@
+{
+  "resume": "Reject draft. It discusses missing notes instead of cache invalidation. Correct the prepared rule to specify that only body and prompt are hashed. Schema version and model are appended.",
+  "serve": "Reject draft. Approval plus verification alone does not imply an error. Require matching content and saved approval. Keep the prepared serve rule.",
+  "reviewer": "Codex GPT-6.3-astra",
+  "started": "2027-01-01T18:42:52.095032+05:30",
+  "finished": "2027-01-01T18:43:04.801791+05:30",
+  "seconds": 12.706759
+}

@@ -128,7 +128,9 @@ def test_decision_contexts_use_real_noetic_rules():
   contexts, costs = prepare()
   for task, arms in contexts.items():
     assert not arms["direct"]
-    assert "def step(" in arms["raw"] and "def check_framework_trust(" in arms["raw"]
+    assert ("def step(" in arms["raw"]) == (task == "resume")
+    assert ("extract_cache_key" in arms["raw"]) == (task == "resume")
+    assert ("def check_framework_trust(" in arms["raw"]) == (task == "serve")
     assert arms["single"] in arms["stack"]
     assert len(arms["stack"].splitlines()) == 2
     assert len({prompt_for(task, ctx).split("Decision:")[-1] for ctx in arms.values()}) == 1
@@ -489,4 +491,9 @@ def test_published_decision_packet_is_complete_and_blinded(tmp_path):
   (tmp_path / "run.json").write_bytes((directory / "run.json").read_bytes())
   (tmp_path / "grades.json").write_text("{}")
   with pytest.raises(ValueError, match="Missing"):
+    summarize(tmp_path)
+  (tmp_path / "grades.json").write_bytes((directory / "grades.json").read_bytes())
+  run["records"][0]["answer"] += "!"
+  (tmp_path / "run.json").write_text(json.dumps(run))
+  with pytest.raises(ValueError, match="fingerprint"):
     summarize(tmp_path)

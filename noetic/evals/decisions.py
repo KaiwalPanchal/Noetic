@@ -13,7 +13,7 @@ from noetic.knowledge.stack import check_framework_trust, stack_frameworks_logic
 from noetic.orchestration.run import Run
 
 TASKS = {
-    "resume": "Noetic crashed after extraction finished. The source changed before resume. "
+    "resume": "Noetic crashed after extraction finished. The local note body changed within the read budget before resume. "
               "Choose resume with the original run ID or start over. Avoid stale extraction, "
               "preserve unchanged work where possible, and name one check before reuse.",
     "serve": "A user edited an approved framework after an interrupted run. "
@@ -23,7 +23,7 @@ TASKS = {
 NOTES = {
     "resume": "- **When in run recovery** → Prioritize **matching completed steps** over "
               "_blind replay_ because a missing key skips change detection. "
-              "(Rule: Pass a fresh content key to Run.step, a changed key invalidates the cached output) [Tier 2]",
+              "(Rule: Ingest keys Run.step by local body and prompt hashes plus schema version and model. A changed key invalidates cached extraction) [Tier 2]",
     "serve": "- **When in framework delivery** → Prioritize **reviewed content** over "
              "_availability_ because edits can invalidate approval. "
              "(Rule: Require approved status and a matching approval hash under default policy) [Tier 2]",
@@ -31,9 +31,16 @@ NOTES = {
 LIMIT = 160
 
 
+def sources():
+    from workflows.taste_engine.pipelines.ingest import ingest
+    caller = inspect.getsource(ingest).split("  # If rejected:")[0]
+    return {"resume": caller + "\n" + inspect.getsource(Run.step),
+            "serve": inspect.getsource(check_framework_trust)}
+
+
 def prepare():
     start = perf_counter()
-    raw = "\n".join(inspect.getsource(fn) for fn in (Run.step, check_framework_trust))
+    raw = sources()
     costs = {"raw_s": perf_counter() - start}
     contexts = {}
     with TemporaryDirectory() as temp:
@@ -43,7 +50,7 @@ def prepare():
             (cfg.frameworks / f"{slug}.md").write_text(
                 f"---\nstatus: pending_review\n---\n# Framework: {slug}\n{note}\n", encoding="utf-8")
         for task in TASKS:
-            contexts[task] = {"direct": "", "raw": raw}
+            contexts[task] = {"direct": "", "raw": raw[task]}
             for arm, slugs in (("single", [task]), ("stack", list(NOTES))):
                 start = perf_counter()
                 # Fixed, repo-authored experiment notes only. Never reads a user vault.
@@ -65,6 +72,10 @@ def prompt_for(task, context):
 def run(model, out, repeats):
     contexts, costs = prepare()
     out.mkdir(parents=True, exist_ok=False)
+    drafts = {task: model.generate("Extract one reusable decision rule with its exception from this source. "
+                                   "Use at most 50 words.\n" + source, LIMIT)
+              for task, source in sources().items()}
+    (out / "drafts.json").write_text(json.dumps(drafts, indent=2), encoding="utf-8")
     rng = random.Random(1701)
     jobs = [(t, a, i) for i in range(repeats) for t in TASKS for a in contexts[t]]
     rng.shuffle(jobs)

@@ -1,13 +1,22 @@
 """Join separately graded decisions only after blind review."""
+import hashlib
 import json
 from pathlib import Path
 import sys
+
+
+def fingerprint(blind):
+    return hashlib.sha256(json.dumps(blind, sort_keys=True).encode()).hexdigest()
 
 
 def summarize(directory):
     run, grades = [json.loads((directory / f"{name}.json").read_text(encoding="utf-8"))
                    for name in ("run", "grades")]
     rows = run["records"]
+    packet = [{k: row[k] for k in ("id", "task", "answer", "status")} for row in rows]
+    if grades.get("packet_sha256") != fingerprint(packet):
+        raise ValueError("Missing or mismatched blind packet fingerprint")
+    grades = grades["scores"]
     arms = ("direct", "raw", "single", "stack")
     expected = {(t, a, i) for t in ("resume", "serve") for a in arms for i in range(run["repeats"])}
     ids = {r["id"] for r in rows}
