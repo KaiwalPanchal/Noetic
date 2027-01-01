@@ -57,3 +57,13 @@ execute(Config(Path(sys.argv[1]), {}), "ingest",
     assert attempts and all(s.parent_span_id == step.span_id for s in attempts)
     assert all(s.status.code == Status.STATUS_CODE_ERROR and not s.events for s in spans)
     assert "gen_ai.usage.prompt_chars" in {a.key for a in attempts[0].attributes}
+
+
+def test_bad_batch_configuration_does_not_abort_offline_use():
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("OTEL_")}
+    env.update(OTEL_EXPORTER_OTLP_ENDPOINT="http://127.0.0.1:4318",
+               OTEL_BSP_MAX_QUEUE_SIZE="64", OTEL_BSP_MAX_EXPORT_BATCH_SIZE="512")
+    result = subprocess.run([sys.executable, "-c",
+        "from noetic.telemetry import tracer; print(type(tracer).__name__)"],
+        env=env, capture_output=True, timeout=20, check=True)
+    assert b"NoOpTracer" in result.stdout and b"OTLP disabled" in result.stderr

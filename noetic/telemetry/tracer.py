@@ -22,12 +22,12 @@ def _configured_tracer():
   try:
     from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
     exporter = OTLPSpanExporter(timeout=3)
+    provider = TracerProvider()
+    provider.add_span_processor(BatchSpanProcessor(exporter))
+    return provider.get_tracer("noetic")
   except (ImportError, ValueError):
-    warnings.warn("OTLP disabled: check HTTP exporter installation and endpoint configuration")
+    warnings.warn("OTLP disabled: check HTTP exporter installation and configuration")
     return NoOpTracer()
-  provider = TracerProvider()
-  provider.add_span_processor(BatchSpanProcessor(exporter))
-  return provider.get_tracer("noetic")
 
 
 tracer = _configured_tracer()
