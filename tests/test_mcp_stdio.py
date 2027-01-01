@@ -33,9 +33,18 @@ def test_stdio_session(vault):
                 init = await session.initialize()
                 assert init.capabilities.tools and init.capabilities.resources
                 resources = {str(r.uri).rstrip("/") for r in (await session.list_resources()).resources}
-                assert len(resources) == 7
-                for uri in resources:
-                    assert (await session.read_resource(uri)).contents
+                expected = {"stances", "frameworks", "frameworks/catalog", "status",
+                            "projects", "quests", "briefing"}
+                assert resources == {"noetic://" + key for key in expected}
+                values = {key: (await session.read_resource("noetic://" + key)).contents[0].text
+                          for key in expected}
+                assert values.pop("stances") == "No active stances found in vault."
+                values = {k: json.loads(v) for k, v in values.items()}
+                assert values["frameworks"] == [note.stem]
+                assert values["frameworks/catalog"][0]["slug"] == note.stem
+                assert values["status"]["recent_runs"] == []
+                assert values["projects"] == values["quests"] == []
+                assert values["briefing"]["focus"] is None
                 uri = f"noetic://frameworks/{note.stem}"
                 assert (await session.read_resource(uri)).contents[0].text == note.read_text(encoding="utf-8")
                 calls = {
@@ -49,6 +58,11 @@ def test_stdio_session(vault):
                 }
                 assert {t.name for t in (await session.list_tools()).tools} == set(calls)
                 results = {k: tool_payload(await session.call_tool(k, args)) for k, args in calls.items()}
+                assert not any("error" in value for value in results.values())
+                assert results["get_active_stances"] == {"owner": values["status"]["owner"], "content": ""}
+                assert results["get_briefing"] == values["briefing"]
+                assert results["list_projects"]["projects"] == values["projects"]
+                assert results["check_taste"] == {"ok": True, "violations": []}
                 assert results["validate_thread"]["total_tweets"] > 0
                 assert results["inspect_code_safety"]["safe"]
                 assert results["check_json_schema"]["valid"] is False
