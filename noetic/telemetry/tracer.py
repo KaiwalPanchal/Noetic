@@ -7,19 +7,43 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import time
+import os
+import warnings
 from typing import Generator
 
-from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import SimpleSpanProcessor, ConsoleSpanExporter
-from opentelemetry.trace import Status, StatusCode
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.trace import NoOpTracer, Status, StatusCode
 
-# Initialize TracerProvider if not already configured
-if not isinstance(trace.get_tracer_provider(), TracerProvider):
+
+def _configured_tracer():
+  if not (os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT") or os.getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")):
+    return NoOpTracer()
+  try:
+    from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+    exporter = OTLPSpanExporter(timeout=3)
+  except (ImportError, ValueError):
+    warnings.warn("OTLP disabled: check HTTP exporter installation and endpoint configuration")
+    return NoOpTracer()
   provider = TracerProvider()
-  trace.set_tracer_provider(provider)
+  provider.add_span_processor(BatchSpanProcessor(exporter))
+  return provider.get_tracer("noetic")
 
-tracer = trace.get_tracer("noetic", "0.2.0")
+
+tracer = _configured_tracer()
+
+
+@contextmanager
+def operation(kind: str, **attributes):
+  # Error details can contain the original prompt, credentials or vault paths.
+  with tracer.start_as_current_span(kind, record_exception=False, set_status_on_exception=False) as span:
+    for key, value in attributes.items():
+      span.set_attribute("noetic." + key, value)
+    try:
+      yield span
+    except Exception:
+      span.set_status(Status(StatusCode.ERROR))
+      raise
 
 
 @contextmanager
@@ -38,7 +62,7 @@ def trace_agent_call(
       "error": None,
   }
 
-  with tracer.start_as_current_span(f"agent.{agent_name}") as span:
+  with operation("noetic.agent") as span:
     span.set_attribute("gen_ai.system", agent_name)
     if model:
       span.set_attribute("gen_ai.request.model", model)
@@ -49,8 +73,6 @@ def trace_agent_call(
     except Exception as exc:
       metadata["ok"] = False
       metadata["error"] = str(exc)
-      span.set_status(Status(StatusCode.ERROR, str(exc)))
-      span.record_exception(exc)
       raise
     finally:
       latency_ms = (time.time() - start_time) * 1000.0
@@ -64,5 +86,5 @@ def trace_agent_call(
 
       if metadata.get("ok"):
         span.set_status(Status(StatusCode.OK))
-      elif metadata.get("error"):
-        span.set_status(Status(StatusCode.ERROR, str(metadata["error"])))
+      else:
+        span.set_status(Status(StatusCode.ERROR))

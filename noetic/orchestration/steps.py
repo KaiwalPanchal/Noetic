@@ -49,9 +49,12 @@ def agent_step(
   for name in order:
     fix = ""
     for attempt in (1, 2):
-      res = run_agent(name, prompt + fix, schema, cwd=cwd or cfg.vault, web=web, write=write,
-                      timeout=timeout, model=cfg.model_for(step, name) or cfg.models.get(name),
-                      commands=cfg.commands, tools=tools)
+      from noetic.telemetry.tracer import trace_agent_call
+      model = cfg.model_for(step, name) or cfg.models.get(name)
+      with trace_agent_call(name, model, len(prompt + fix)) as meta:
+        res = run_agent(name, prompt + fix, schema, cwd=cwd or cfg.vault, web=web, write=write,
+                        timeout=timeout, model=model, commands=cfg.commands, tools=tools)
+        meta.update(ok=res.ok, cost_usd=res.cost_usd)
       info = {"agent": name, "attempt": attempt, "ok": res.ok, "seconds": res.seconds, "cost_usd": res.cost_usd}
       if res.cost_usd:
         run.add_cost(res.cost_usd)
