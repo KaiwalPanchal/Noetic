@@ -399,13 +399,15 @@ noetic eval
 - Harness tests (`tests/test_eval_harness.py`) use synthetic extractors with known outcomes (oracle, always-reject, echo-everything) to check the grading and metric plumbing.
 - The datasets are small. Treat the numbers as a smoke signal and a regression floor, not a benchmark.
 
+**Local extraction pilot.** On 12 exposed examples the rules, Qwen2.5-0.5B-Instruct and Qwen3-0.6B achieved admission accuracy of 8/12, 6/12 and 6/12. The AI grader found unsupported additions in 4/6 and 6/6 generated positive notes. [Compare every response and replay grading](docs/extractors/rubric.md).
+
 **Plug in a real extractor.**
 
 ```bash
 noetic eval --extractor my_pkg.my_module:my_extractor --dataset heldout --output results.json
 ```
 
-`my_extractor` is any callable (or zero-arg class) returning `{"title", "core_principles", "mental_moves", "anti_patterns", "rejected"}`. No real-LLM result is reported here because none has been run.
+`my_extractor` is any callable (or zero-arg class) returning `{"title", "core_principles", "mental_moves", "anti_patterns", "rejected"}`. The separate offline pilot above uses two local models.
 
 CI runs the baseline on both datasets: golden with the default 0.80 F1 floor, held-out with a 0.5 floor (`.github/workflows/ci.yml`).
 

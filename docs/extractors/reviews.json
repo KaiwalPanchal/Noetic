@@ -1,0 +1,89 @@
+{
+  "7ae557604adf67be50417f59c2c2f167def9a775": {
+    "fingerprint": "edd29a0fd34d1dd51d604a8a9754d339e5d88d4c9fd1fef95647808fd92d7fc8",
+    "grades": {
+      "HELD-001": [
+        "unsupported",
+        "Invents multi-node consistency and omits the disk write cost."
+      ],
+      "HELD-002": [
+        "unsupported",
+        "Recommends retry and logging without source support."
+      ],
+      "HELD-003": [
+        "incomplete",
+        "Omits first clockwise ownership and the adjacent-only remapping constraint."
+      ],
+      "HELD-004": [
+        "unsupported",
+        "Invents memory locality and a comparison to concurrent reads."
+      ],
+      "HELD-005": [
+        "unsupported",
+        "Treats adjustment as based on available bandwidth and loses the distinction between the two limits."
+      ],
+      "HELD-006": [
+        "incomplete",
+        "Loses the snapshot replay benefit."
+      ]
+    }
+  },
+  "c1899de289a04d12100db370d81485cdf75e47ca": {
+    "fingerprint": "82acdf08b5d087e9758a31c26bbcf7538548b141e7f41c1f95c9e7b733e10a71",
+    "grades": {
+      "HELD-001": [
+        "unsupported",
+        "Mental moves reverse the checkpoint trade-off despite correct core principles."
+      ],
+      "HELD-002": [
+        "unsupported",
+        "Adds avoiding exploitable dependencies without support."
+      ],
+      "HELD-003": [
+        "unsupported",
+        "Invents a key-collision explanation for avoiding modulo hashing."
+      ],
+      "HELD-004": [
+        "unsupported",
+        "Adds balancing memory usage and disk I/O as an anti-pattern, absent from the passage."
+      ],
+      "HELD-005": [
+        "unsupported",
+        "Says the second limit is not mentioned even though it is explicit."
+      ],
+      "HELD-006": [
+        "unsupported",
+        "Suggests avoiding schema changes instead of versioning old events and adds a performance-consistency trade-off."
+      ]
+    }
+  },
+  "rule-based-baseline": {
+    "fingerprint": "9561aa3d4eec7b1586070e664aec87ed4262673a805b7e95477271d2563f3b0f",
+    "grades": {
+      "HELD-001": [
+        "faithful",
+        "Extractive copy retains the mechanism and qualification verbatim."
+      ],
+      "HELD-002": [
+        "faithful",
+        "Extractive copy retains the mechanism and qualification verbatim."
+      ],
+      "HELD-003": [
+        "faithful",
+        "Extractive copy retains the mechanism and qualification verbatim."
+      ],
+      "HELD-004": [
+        "faithful",
+        "Extractive copy retains the mechanism and qualification verbatim."
+      ],
+      "HELD-005": [
+        "faithful",
+        "Extractive copy retains the mechanism and qualification verbatim."
+      ],
+      "HELD-006": [
+        "faithful",
+        "Extractive copy retains the mechanism and qualification verbatim."
+      ]
+    }
+  }
+}
