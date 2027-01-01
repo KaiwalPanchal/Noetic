@@ -67,3 +67,18 @@ def test_bad_batch_configuration_does_not_abort_offline_use():
         "from noetic.telemetry import tracer; print(type(tracer).__name__)"],
         env=env, capture_output=True, timeout=20, check=True)
     assert b"NoOpTracer" in result.stdout and b"OTLP disabled" in result.stderr
+
+
+def test_offline_workflow_ignores_bad_sdk_environment(tmp_path):
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("OTEL_")}
+    env.update(OTEL_SPAN_ATTRIBUTE_COUNT_LIMIT="bad", PYTHONUTF8="1")
+    result = subprocess.run([sys.executable, "-c", """
+from pathlib import Path
+import sys
+from noetic.knowledge.config import Config
+from noetic.orchestration.run import Run
+run = Run(Config(Path(sys.argv[1]), {}), "ingest", {})
+assert run.step("offline", lambda: "ok") == "ok"
+assert "opentelemetry.sdk.trace" not in sys.modules
+""", str(tmp_path)], env=env, capture_output=True, timeout=20)
+    assert result.returncode == 0, result.stderr.decode()
